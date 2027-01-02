@@ -78,7 +78,6 @@ class CarState(CarStateBase):
     self.das_acc_cancel_frames = 0
     self.cruise_override = False
     self.coop_steering = True
-    self.infotainment_3_finger_press = 0
     self._tpms_available = False
     self.tesla_speed_button_template = None
     self.tesla_speed_button_template_nanos = 0
@@ -461,9 +460,8 @@ class CarState(CarStateBase):
     # Messages needed by carcontroller
     self.das_control = copy.copy(cp_ap_party.vl["DAS_control"])
 
-    # 3-finger infotainment and TPMS telemetry are not part of the Gen2 port.
-    if (Bus.adas in can_parsers) and not (self.CP.flags & TeslaFlags.HW4_GEN2):
-      cp_adas = can_parsers[Bus.adas]
+    # TPMS telemetry is not part of the Gen2 port.
+    if (Bus.body in can_parsers) and not (self.CP.flags & TeslaFlags.HW4_GEN2):
       cp_body = can_parsers[Bus.body]
       tpms = cp_body.vl["VCSEC_TPMSDisplay"]
       tpms_time = cp_body.ts_nanos["VCSEC_TPMSDisplay"]["VCSEC_TPMSDisplayPressureFL"]
@@ -480,12 +478,6 @@ class CarState(CarStateBase):
         else:
           carlog.warning("Tesla TPMS data unavailable (stale or invalid frame)")
         self._tpms_available = tpms_available
-
-      prev_infotainment = self.infotainment_3_finger_press
-      self.infotainment_3_finger_press = int(cp_adas.vl["UI_status2"]["UI_activeTouchPoints"])
-      ret.buttonEvents = [*ret.buttonEvents, *create_button_events(
-        self.infotainment_3_finger_press, prev_infotainment,
-        {3: ButtonType.lkas})]
 
     ret.vehicleSensorsInvalid = bool(invalid_measurements)
     invalid = tuple(invalid_measurements)
@@ -528,7 +520,6 @@ class CarState(CarStateBase):
           CANBUS.vehicle,
         )
       else:
-        parsers[Bus.adas] = CANParser("tesla_model3_vehicle", [("UI_status2", 2)], CANBUS.vehicle)
         # Low-rate display telemetry must not create a second bus-off watchdog.
         parsers[Bus.body] = CANParser("tesla_modely_hw4_perception", [("VCSEC_TPMSDisplay", float("nan"))], CANBUS.vehicle)
     if CP.flags & TeslaFlags.HW4_GEN2:

@@ -85,8 +85,6 @@ class CarInterface(CarInterfaceBase):
       if candidate in (CAR.TESLA_MODEL_3, CAR.TESLA_MODEL_Y) and Params().get_bool("TeslaCanTrafficStop"):
         ret.flags |= TeslaFlags.CAN_TRAFFIC_STOP.value
       supported = candidate in (CAR.TESLA_MODEL_3, CAR.TESLA_MODEL_Y)
-      if supported and Params().get_bool("TeslaDashSpeed"):
-        ret.flags |= TeslaFlags.DASH_SPEED.value
       if (supported and fingerprint[CANBUS.vehicle].get(0x3DF) == 8 and
           fingerprint[CANBUS.vehicle].get(0x3C2) == 8 and Params().get_bool("TeslaSpeedSync")):
         ret.flags |= TeslaFlags.SPEED_SYNC.value

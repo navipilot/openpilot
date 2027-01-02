@@ -91,7 +91,7 @@ def test_optional_stalk_does_not_change_disabled_parser_or_fake_lamp_feedback():
   cs = CarState(cp)
   parsers = CarState.get_can_parsers(cp)
   assert 0x249 not in parsers[Bus.party].addresses
-  assert 0x249 not in parsers[Bus.adas].addresses
+  assert Bus.adas not in parsers
   ret = cs.update(parsers)
   assert not ret.turnSignalDriverValid
   assert ret.autoTurnSignalDirection == 0

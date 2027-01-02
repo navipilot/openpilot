@@ -158,7 +158,7 @@ def test_separate_hw4_tpms_parser_uses_vehicle_bus_without_false_bus_timeout(veh
   frame = packer.make_can_msg("VCSEC_TPMSDisplay", 1, {"VCSEC_TPMSDisplayPressureFL": 2.6})
   result = ci.update([(N, [frame])])
   assert result.tpms.fl == pytest.approx(37.7)
-  assert ci.can_parsers[Bus.adas].dbc_name == "tesla_model3_vehicle"
+  assert Bus.adas not in ci.can_parsers
   assert ci.can_parsers[Bus.body].dbc_name == "tesla_modely_hw4_perception"
   assert not ci.can_parsers[Bus.body].bus_timeout
   ci.update([(N + 600_000_000, [])])

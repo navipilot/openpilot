@@ -104,7 +104,7 @@ def test_tesla_switches_have_a_dedicated_browser_group(settings):
   expected = [
     "TeslaAllowStockAutosteer",
     "TeslaAutoTurnSignals", "TeslaCanTrafficStop",
-    "TeslaSpeedSync", "TeslaDashSpeed", "TeslaWheelHoldAction", "TeslaStalkHoldAction",
+    "TeslaSpeedSync", "TeslaWheelHoldAction", "TeslaStalkHoldAction",
   ]
   assert tesla["count"] == len(expected)
   assert tesla["sections"][0]["items"] == expected
@@ -113,7 +113,6 @@ def test_tesla_switches_have_a_dedicated_browser_group(settings):
       if group["id"] != "TESLA":
         assert not set(expected).intersection(name for section in group["sections"] for name in section["items"])
   params_keys = PARAMS_KEYS_PATH.read_text(encoding="utf-8")
-  assert by_name["TeslaSpeedSync"]["related"] == ["TeslaDashSpeed"]
   for key in [*expected[3:], "JetlinkTransport"]:
     entry = by_name[key]
     for locale, description in (("ko", "descr"), ("en", "edescr"), ("zh", "cdescr")):
@@ -124,7 +123,6 @@ def test_tesla_switches_have_a_dedicated_browser_group(settings):
     assert by_name[key]["default"] == 0
     assert f'{{"{key}", {{PERSISTENT, {kind}, "0"}}}}' in params_keys
   assert '{"TeslaSpeedSync", {PERSISTENT, BOOL, "0"}}' in params_keys
-  assert '{"TeslaDashSpeed", {PERSISTENT, BOOL, "0"}}' in params_keys
   assert '{"TeslaWheelHoldAction", {PERSISTENT, INT, "0"}}' in params_keys
   assert '{"TeslaStalkHoldAction", {PERSISTENT, INT, "0"}}' in params_keys
 

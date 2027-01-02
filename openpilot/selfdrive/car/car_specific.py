@@ -55,7 +55,6 @@ class CarSpecificEvents:
     self.mute_seatbelt = False
     self.vCruise_prev = 250
     self.carrotCruise_prev = False
-    self.tesla_lkas_button_prev = False
     self.tesla_standstill_steer_fault_frames = 0
 
   def update_params(self):
@@ -178,14 +177,6 @@ class CarSpecificEvents:
 
     else:
       events = self.create_common_events(CS, CS_prev)
-
-    # Tesla 3-finger infotainment press: toggle AlwaysLateral (suppressed during stock AP/NOA passthrough).
-    if self.CP.brand == 'tesla' and getattr(CS, "teslaStockAutosteerState", 0) == 0:
-      for button in CS.buttonEvents:
-        if button.type == ButtonType.lkas:
-          if button.pressed and not self.tesla_lkas_button_prev:
-            self.params.put_bool("AlwaysLateral", not self.params.get_bool("AlwaysLateral"))
-          self.tesla_lkas_button_prev = button.pressed
 
     if CC.enabled:
       if self.vCruise_prev == 0 and CS.vCruise > 0:

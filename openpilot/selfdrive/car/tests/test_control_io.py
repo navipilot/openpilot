@@ -233,23 +233,6 @@ def test_signal_stall_is_missing_evidence_not_a_disable(tmp_path):
   assert observation is None and context['enabled'] and not io.errors
 
 
-def test_dash_snapshot_does_not_change_while_queued(tmp_path):
-  from opendbc.car.tesla.dash_speed import DashSpeed, SAVE_INTERVAL_S
-  io = ControlIO()
-  dash = DashSpeed('car', tmp_path / 'dash.json')
-  dash.defer_save = io.writer(dash.write_snapshot)
-  dash.counts[0] = 5
-  dash._dirty = True
-  assert dash.maybe_save(SAVE_INTERVAL_S + 1.)
-  dash.counts[0] += 1
-  assert not dash.path.exists()
-  io.service()
-  assert read_json(dash.path)['counts'][0] == 5
-  assert dash.maybe_save(2 * SAVE_INTERVAL_S + 2.)
-  io.service()
-  assert read_json(dash.path)['counts'][0] == 6 and not io.errors
-
-
 def test_slow_settings_do_not_starve_lease(output):  # noqa: F811
   io = ControlIO(split=True)
   entered, release, renewed = Event(), Event(), Event()

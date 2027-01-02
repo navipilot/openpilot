@@ -33,13 +33,11 @@ On Model 3/Y, these options default off and require a full restart. `TeslaSpeedS
 
 With sync selected, the Carrot status line (`carState.logCarrot`) reports startup requirements, queued requests, waiting for dashboard (DI) feedback, interruptions and timeouts. A DI change is a reported set speed, not measured road speed or proof that the ring caused it.
 
-`TeslaDashSpeed` learns display overread in ten steady-speed bands with alpha longitudinal. It can only lower the unmodified cruise target.
+In Drive with Vehicle CAN, holding the right scroll wheel left or right for 0.6 s runs `TeslaWheelHoldAction` (Off / Left-right lane change / Cycle following gap). Lane requests require active steering assistance and normal checks; gap cycling requires active controls.
 
-In Drive with Vehicle CAN, assign each right-wheel direction separately: release before 0.6 s for `TeslaWheelLeftTap` or `TeslaWheelRightTap`. `TeslaWheelLeftHold` and `TeslaWheelRightHold` default to the shared `TeslaWheelHoldAction` at 0.6 s; override either side with Off, a same-side lane request, gap cycle or CarrotCruise. Lane requests require active steering assistance and normal checks. Gap and CarrotCruise require active controls.
+`TeslaStalkHoldAction` applies to holding the right stalk first down detent for 0.6 s: Always Lateral, previously confirmed Experimental Mode with OP longitudinal, or CarrotCruise. Factory actions are not suppressed.
 
-`TeslaStalkHalfTap` and `TeslaStalkFullTap` can cycle the gap or select CarrotCruise after cruise has been active for 0.5 s. Release before 0.6 s; the deepest down detent counts. `TeslaStalkHoldAction` applies only to holding the first detent for 0.6 s: Always Lateral, previously confirmed Experimental Mode with OP longitudinal, or CarrotCruise. Factory actions are not suppressed. The three-finger shortcut is unchanged. These options have not been road validated.
-
-`TeslaBlindspotAlert` adds a low-priority visual and audible advisory in Drive when one indicator is on and that side reports a blind spot. Select steering assistance only or include manual driving. `TeslaBlindspotMuteStopped` suppresses only this extra advisory when stopped or below 0.5 m/s. It does not change lane checks or existing warnings. Silence never indicates a clear lane.
+On Tesla vehicles, a low-priority visual and audible blind-spot advisory is enabled by default in Drive when one indicator is on and that side reports a blind spot, and is automatically muted when stopped or below 0.5 m/s. It does not change lane checks or existing warnings; silence never indicates a clear lane.
 
 ## Automatic cruise set speed
 

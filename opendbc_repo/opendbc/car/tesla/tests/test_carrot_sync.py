@@ -4,7 +4,6 @@ from unittest.mock import patch
 import pytest
 
 from opendbc.car import gen_empty_fingerprint, structs
-from opendbc.car.tesla.dash_speed import DashSpeed
 from opendbc.car.tesla.interface import CarInterface
 from opendbc.car.tesla.speed_sync import MS, SpeedSynchronizer, selected
 from opendbc.car.tesla.tesla_controls import TeslaControls
@@ -128,14 +127,3 @@ def test_wheel_rejects_simultaneous_left_input():
     stamp = N + i * 100 * MS
     data = WHEEL if not i else bytes.fromhex("2996000000000000")
     assert controls.observe([(stamp, [(0x3C2, data, 1)])], stamp) is None
-
-
-def test_dash_only_lowers_learned_speed(tmp_path):
-  path = tmp_path / "dash.json"
-  dash = DashSpeed("TESLA_MODEL_3", path)
-  for _ in range(599):
-    dash.observe(26, 26.31, 0)
-  assert dash.planner_target(26) == 26
-  dash.observe(26, 26.31, 0)
-  assert dash.maybe_save(120)
-  assert 25.68 < DashSpeed("TESLA_MODEL_3", path).planner_target(26) < 25.71
