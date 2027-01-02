@@ -1539,3 +1539,27 @@ msgstr "请重启设备以应用更新"
 #: openpilot/selfdrive/selfdrived/events.py
 msgid "Park safely before rebooting your device"
 msgstr "请安全停车后再重启设备"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Stock NOA Active"
+msgstr "原车 NOA 接管中"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Tesla Navigate on Autopilot in control"
+msgstr "特斯拉自动辅助导航驾驶控制中"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Stock Autopilot Released"
+msgstr "原车 AP 已退出"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Cancel cruise to re-engage carrotpilot"
+msgstr "请取消巡航后再重新启用 carrotpilot"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Stock Autopilot Active"
+msgstr "原车 AP 接管中"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Tesla Autosteer in control"
+msgstr "特斯拉自动辅助转向控制中"

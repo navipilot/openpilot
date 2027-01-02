@@ -179,8 +179,8 @@ class CarSpecificEvents:
     else:
       events = self.create_common_events(CS, CS_prev)
 
-    # Tesla 3-finger infotainment press: toggle AlwaysLateral.
-    if self.CP.brand == 'tesla':
+    # Tesla 3-finger infotainment press: toggle AlwaysLateral (suppressed during stock AP/NOA passthrough).
+    if self.CP.brand == 'tesla' and getattr(CS, "teslaStockAutosteerState", 0) == 0:
       for button in CS.buttonEvents:
         if button.type == ButtonType.lkas:
           if button.pressed and not self.tesla_lkas_button_prev:
@@ -244,6 +244,8 @@ class CarSpecificEvents:
       events.add(EventName.vehicleSensorsInvalid)
     if CS.invalidLkasSetting:
       events.add(EventName.invalidLkasSetting)
+    if getattr(CS, "teslaStockAutosteerState", 0) != 0:
+      events.add(EventName.teslaStockAutosteer)
     if CS.lowSpeedAlert:
       events.add(EventName.belowSteerSpeed)
     if CS.buttonEnable:
@@ -306,7 +308,8 @@ class CarSpecificEvents:
     # we engage when pcm is active (rising edge)
     # enabling can optionally be blocked by the car interface
     if pcm_enable:
-      if CS.cruiseState.enabled and not CS_prev.cruiseState.enabled and allow_enable:
+      if (CS.cruiseState.enabled and not CS_prev.cruiseState.enabled and allow_enable
+          and getattr(CS, "teslaStockAutosteerState", 0) == 0):
         events.add(EventName.pcmEnable)
       elif not CS.cruiseState.enabled:
         events.add(EventName.pcmDisable)

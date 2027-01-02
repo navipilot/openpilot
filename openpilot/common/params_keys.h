@@ -445,6 +445,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"TeslaManualLaneSignals", {PERSISTENT, BOOL, "0"}},
     {"TeslaModelDesireSignals", {PERSISTENT, BOOL, "0"}},
     {"TeslaModelPathSignals", {PERSISTENT, BOOL, "0"}},
+    {"TeslaAllowStockAutosteer", {PERSISTENT, BOOL, "0"}},
 
     {"DisableDM", {PERSISTENT, INT, "0"}},  // retired; read only for one-time streaming migration
     {"DriverMonitoringEnabled", {PERSISTENT, BOOL, "1"}},

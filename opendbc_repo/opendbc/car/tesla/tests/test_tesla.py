@@ -286,6 +286,92 @@ class TestTeslaFingerprint(unittest.TestCase):
       CP = CarInterface.get_params(CAR.TESLA_MODEL_3, fingerprint, [], False, False, False)
       assert CP.radarUnavailable != radar
 
+  def test_allow_stock_autosteer_gating_and_state_machine(self):
+    # Strict fingerprint gating: requires non-HW4_GEN2 + 8-byte 0x39B + 8-byte 0x293
+    fp = gen_empty_fingerprint()
+    fp[CANBUS.autopilot_party][0x293] = 8
+    fp[CANBUS.autopilot_party][0x39B] = 8
+    with patch("opendbc.car.tesla.interface.Params") as mock_params:
+      mock_params.return_value.get_bool.side_effect = lambda key: key == "TeslaAllowStockAutosteer"
+      CP = CarInterface.get_params(CAR.TESLA_MODEL_3, fp, [], True, False, False)
+    self.assertTrue(CP.flags & TeslaFlags.ALLOW_STOCK_AUTOSTEER)
+    self.assertTrue(CP.safetyConfigs[0].safetyParam & TeslaSafetyFlags.ALLOW_STOCK_AUTOSTEER)
+
+    for bad_fp in (
+      {0: {}, 1: {}, 2: {0x39B: 4, 0x293: 8}},  # short 0x39B
+      {0: {}, 1: {}, 2: {0x39B: 8}},            # missing 0x293
+      {0: {0x1E5: 8, 0x293: 8}, 1: {}, 2: {0x399: 8, 0x39B: 8}},  # HW4 Gen2
+    ):
+      with patch("opendbc.car.tesla.interface.Params") as mock_params:
+        mock_params.return_value.get_bool.side_effect = lambda key: key == "TeslaAllowStockAutosteer"
+        CP_bad = CarInterface.get_params(CAR.TESLA_MODEL_Y, bad_fp, [], True, False, False)
+      self.assertFalse(CP_bad.flags & TeslaFlags.ALLOW_STOCK_AUTOSTEER)
+      self.assertFalse(CP_bad.safetyConfigs[0].safetyParam & TeslaSafetyFlags.ALLOW_STOCK_AUTOSTEER)
+
+    car_state = CarState(CP)
+    parsers = CarState.get_can_parsers(CP)
+    parsers[Bus.ap_party].vl["DAS_settings"]["DAS_autosteerEnabled"] = 1
+    parsers[Bus.party].vl["EPAS3S_sysStatus"]["EPAS3S_eacStatus"] = 1  # EAC_AVAILABLE
+    parsers[Bus.party].vl["DI_state"]["DI_cruiseState"] = 2  # ENABLED
+
+    # Plain TACC even with ap_state=3 and steer=0 stays in Carrot mode (state 0)
+    parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = 3
+    parsers[Bus.ap_party].vl["DAS_steeringControl"]["DAS_steeringControlType"] = 0
+    ret = car_state.update(parsers)
+    self.assertEqual(ret.teslaStockAutosteerState, 0)
+    self.assertFalse(ret.invalidLkasSetting)
+
+    # ELDA emergency steering must not latch stock AP passthrough
+    parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = 2
+    parsers[Bus.party].vl["EPAS3S_sysStatus"]["EPAS3S_eacStatus"] = 5  # EMERGENCY_LANE_KEEP
+    parsers[Bus.ap_party].vl["DAS_steeringControl"]["DAS_steeringControlType"] = 3
+    ret = car_state.update(parsers)
+    self.assertEqual(ret.teslaStockAutosteerState, 0)
+    self.assertFalse(ret.invalidLkasSetting)
+
+    # Double pull into AP (3) with active ANGLE_CONTROL (1): latches state 1 without suspected_fsd14
+    parsers[Bus.party].vl["EPAS3S_sysStatus"]["EPAS3S_eacStatus"] = 2  # EAC_ACTIVE
+    parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = 3
+    parsers[Bus.ap_party].vl["DAS_steeringControl"]["DAS_steeringControlType"] = 1
+    ret = car_state.update(parsers)
+    self.assertEqual(ret.teslaStockAutosteerState, 1)
+    self.assertFalse(ret.invalidLkasSetting)
+    self.assertFalse(car_state.suspected_fsd14)
+
+    # Upgrade to NOA (5) -> state 2
+    parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = 5
+    ret = car_state.update(parsers)
+    self.assertEqual(ret.teslaStockAutosteerState, 2)
+    self.assertFalse(ret.invalidLkasSetting)
+
+    # CarController suppresses all TX frames, clears accel feedback, and tracks measured angle
+    parsers[Bus.party].vl["EPAS3S_sysStatus"]["EPAS3S_internalSAS"] = -15.5
+    car_state.out = car_state.update(parsers)
+    controller = CarInterface.CarController({Bus.party: "tesla_model3_party"}, CP)
+    CC = structs.CarControl(enabled=True, latActive=True, longActive=True, actuators={"accel": 1.2}).as_reader()
+    actuators, sends = controller.update(CC, car_state, 10_000_000)
+    self.assertEqual(sends, [])
+    self.assertAlmostEqual(actuators.steeringAngleDeg, 15.5, places=3)
+    self.assertEqual(actuators.accel, 0.0)
+
+    # Manual steer-out back to TACC (ap_state=2, steer=0, cruise still ENABLED): holds state 3
+    parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = 2
+    parsers[Bus.ap_party].vl["DAS_steeringControl"]["DAS_steeringControlType"] = 0
+    ret = car_state.update(parsers)
+    self.assertEqual(ret.teslaStockAutosteerState, 3)
+
+    # Full cruise cancel clears latch back to 0
+    parsers[Bus.party].vl["DI_state"]["DI_cruiseState"] = 1  # STANDBY
+    ret = car_state.update(parsers)
+    self.assertEqual(ret.teslaStockAutosteerState, 0)
+
+    # FSD (6), ABORTING/ABORTED (8/9), FAULT (14), SNA (15) remain blocked
+    for bad_state in (6, 8, 9, 14, 15):
+      parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = bad_state
+      ret = car_state.update(parsers)
+      self.assertEqual(ret.teslaStockAutosteerState, 0)
+      self.assertTrue(ret.invalidLkasSetting)
+
   def test_no_radar_car(self):
     # When radar DBC is available but no radar signal present, should report unavailable
     fingerprint = gen_empty_fingerprint()

@@ -106,6 +106,7 @@
               "en": "Tesla Features",
               "zh": "特斯拉功能",
               "params": [
+                "TeslaAllowStockAutosteer",
                 "TeslaAutoTurnSignals",
                 "TeslaCanTrafficStop",
                 "TeslaManualLaneSignals",
@@ -2344,6 +2345,24 @@
       "max": 1,
       "default": 0,
       "unit": 1
+    },
+    {
+      "group": "시작",
+      "name": "TeslaAllowStockAutosteer",
+      "title": "Tesla 순정 EAP/NOA 더블풀 허용",
+      "descr": "8B 0x39B/0x293이 있는 Model 3/Y에서 차량을 더블풀로 두고 1회 당김은 carrotpilot, 2회 당김(순정 조향 활성)은 순정에 전체 제어권을 넘김.\nFSD·오류는 차단. 수동 해제 후 크루즈 종료 전까지 재개입 안 함. HW4 Gen2 미지원. 재부팅 필요.",
+      "egroup": "START",
+      "etitle": "Tesla Stock EAP/NOA Double-Pull",
+      "edescr": "On Model 3/Y with 8B 0x39B/0x293 and double-pull enabled, single pull uses carrotpilot and double pull (active stock steering) passes full control to stock AP/NOA.\nFSD/faults stay blocked. Manual disengage waits until cruise cancels. Excludes HW4 Gen2. Reboot required.",
+      "cgroup": "启动设置",
+      "ctitle": "特斯拉原车 EAP/NOA 双击共存",
+      "cdescr": "适用于带 8 字节 0x39B/0x293 且车机设为双击启动的 Model 3/Y：勾 1 次由 carrotpilot 控制，勾 2 次（原车主动转向）透传给原车全权控制。\nFSD 及故障仍拦截；手掰退出后需取消巡航才恢复。暂不支持 HW4 Gen2。需重启。",
+      "min": 0,
+      "max": 1,
+      "default": 0,
+      "unit": 1,
+      "control": "toggle",
+      "risk": "high"
     },
     {
       "group": "시작",

@@ -1587,3 +1587,27 @@ msgstr "전방 충돌방지 보조(FCA) 이상"
 
 msgid "comma Connect is disabled"
 msgstr "comma Connect가 꺼져 있습니다"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Stock NOA Active"
+msgstr "순정 NOA 작동 중"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Tesla Navigate on Autopilot in control"
+msgstr "Tesla 순정 NOA가 제어 중입니다"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Stock Autopilot Released"
+msgstr "순정 오토파일럿 해제됨"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Cancel cruise to re-engage carrotpilot"
+msgstr "carrotpilot 재사용을 위해 크루즈를 취소하세요"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Stock Autopilot Active"
+msgstr "순정 오토파일럿 작동 중"
+
+#: openpilot/selfdrive/selfdrived/events.py
+msgid "Tesla Autosteer in control"
+msgstr "Tesla 순정 오토스티어가 제어 중입니다"

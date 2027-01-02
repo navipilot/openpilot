@@ -434,6 +434,15 @@ def personality_changed_alert(CP: car.CarParams, CS: car.CarState, sm: messaging
   return NormalPermanentAlert(tr("Driving Personality: {personality}").format(personality=personality), duration=1.5)
 
 
+def tesla_stock_autosteer_alert(CP: car.CarParams, CS: car.CarState, sm: messaging.SubMaster, metric: bool, soft_disable_time: int, personality) -> Alert:
+  state = getattr(CS, "teslaStockAutosteerState", 0)
+  if state == 2:
+    return NormalPermanentAlert("Stock NOA Active", "Tesla Navigate on Autopilot in control", priority=Priority.LOW)
+  if state == 3:
+    return NormalPermanentAlert("Stock Autopilot Released", "Cancel cruise to re-engage carrotpilot", priority=Priority.LOW)
+  return NormalPermanentAlert("Stock Autopilot Active", "Tesla Autosteer in control", priority=Priority.LOW)
+
+
 def tesla_lkas_message(CS: car.CarState) -> str:
   if CS.teslaLkasBlockReason == "autosteerConfigured":
     return tr_noop("Park and select TACC only, not Autosteer")
@@ -1071,6 +1080,16 @@ EVENTS: dict[int, dict[str, Alert | AlertCallbackType]] = {
     ET.IMMEDIATE_DISABLE: ImmediateDisableAlert("Forward Collision-Avoidance Fault"),
     ET.NO_ENTRY: NoEntryAlert("Forward Collision-Avoidance Fault"),
     ET.PERMANENT: NormalPermanentAlert("Forward Collision-Avoidance Fault"),
+  },
+
+  EventName.teslaStockAutosteer: {
+    ET.PERMANENT: tesla_stock_autosteer_alert,
+    ET.USER_DISABLE: EngagementAlert(AudibleAlert.none),
+    ET.NO_ENTRY: Alert(
+      "",
+      "",
+      AlertStatus.normal, AlertSize.none,
+      Priority.LOW, VisualAlert.none, AudibleAlert.none, .2),
   },
 
   EventName.controlsMismatch: {

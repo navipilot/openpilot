@@ -171,6 +171,7 @@ struct OnroadEvent @0xc4fa6047f024e718 {
     stockSccLeadFrozen @134;
     stockSccLeadUnavailable @135;
     stockFcaFault @136;
+    teslaStockAutosteer @137;
 
     soundsUnavailableDEPRECATED @47;
   }

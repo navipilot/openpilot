@@ -144,6 +144,7 @@ class TeslaSafetyFlags(IntFlag):
   AUTO_TURN_SIGNALS = 8
   HW4_GEN2 = 16
   SPEED_SYNC = 32
+  ALLOW_STOCK_AUTOSTEER = 64
 
 
 class TeslaFlags(IntFlag):
@@ -158,6 +159,7 @@ class TeslaFlags(IntFlag):
   HW4_GEN2_VEHICLE_BUS = 256
   SPEED_SYNC = 512
   DASH_SPEED = 1024
+  ALLOW_STOCK_AUTOSTEER = 2048
 
 
 DBC = CAR.create_dbc_map()

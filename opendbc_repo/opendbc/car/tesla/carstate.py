@@ -65,6 +65,7 @@ class CarState(CarStateBase):
     self.fsd14_error_logged = False
     self.suspected_fsd14 = False
     self.suspected_fsd14_clear_frames = 0
+    self.stock_autosteer_latched = False
 
     self.hands_on_level = 0
     self.gas_pressed = False
@@ -386,21 +387,55 @@ class CarState(CarStateBase):
 
     # LKAS
     # On FSD 14+, ANGLE_CONTROL behavior changed to allow user winddown while actuating.
-    # Stock Autosteer should be off (includes FSD)
+    # Stock Autosteer should be off (includes FSD), unless opt-in HW3/legacy passthrough is active.
     # TODO: find for TESLA_MODEL_X and HW2.5 vehicles
-    if not (self.CP.flags & TeslaFlags.MISSING_DAS_SETTINGS):
+    allow_stock_autosteer = bool(self.CP.flags & TeslaFlags.ALLOW_STOCK_AUTOSTEER) and not (self.CP.flags & TeslaFlags.HW4_GEN2)
+    eac_is_emergency = eac_status == "EMERGENCY_LANE_KEEP"
+    steer_ctrl_type = int(cp_ap_party.vl["DAS_steeringControl"]["DAS_steeringControlType"])
+    angle_ctrl_type = 2 if (self.CP.flags & TeslaFlags.FSD_14) else 1
+
+    if allow_stock_autosteer:
+      ap_state = int(cp_ap_party.vl["DAS_status"]["DAS_autopilotState"])
+      ap_unsupported = ap_state in (6, 8, 9, 14, 15)
+      ap_supported = ap_state in (2, 3, 4, 5)
+      stock_angle_active = (steer_ctrl_type == angle_ctrl_type) and not eac_is_emergency
+
+      if ap_unsupported:
+        self.stock_autosteer_latched = False
+        ret.teslaStockAutosteerState = 0
+        ret.invalidLkasSetting = True
+        ret.teslaLkasBlockReason = "unexpectedSteering"
+      else:
+        # Mirror safety_tesla.h: latch only when stock DAS actively commands angle control
+        # (never on TACC-only ap_state=3 with steer=0, and never on ELDA).
+        if ret.cruiseState.enabled and stock_angle_active and ap_supported:
+          self.stock_autosteer_latched = True
+        elif not ret.cruiseState.enabled and not stock_angle_active:
+          self.stock_autosteer_latched = False
+
+        if self.stock_autosteer_latched:
+          if stock_angle_active and ap_state == 5:
+            ret.teslaStockAutosteerState = 2  # Stock NOA (ACTIVE_NAV)
+          elif stock_angle_active:
+            ret.teslaStockAutosteerState = 1  # Stock AP (ACTIVE_NOMINAL / ACTIVE_RESTRICTED)
+          else:
+            ret.teslaStockAutosteerState = 3  # Hold after manual disengage until cruise cancels
+        else:
+          ret.teslaStockAutosteerState = 0
+        ret.invalidLkasSetting = False
+    elif not (self.CP.flags & TeslaFlags.MISSING_DAS_SETTINGS):
       cp_das_settings = cp_party if (self.CP.flags & TeslaFlags.HW4_GEN2) else cp_ap_party
       ret.invalidLkasSetting = cp_das_settings.vl["DAS_settings"]["DAS_autosteerEnabled"] != 0
       if ret.invalidLkasSetting:
         ret.teslaLkasBlockReason = "autosteerConfigured"
 
+    if not (self.CP.flags & TeslaFlags.MISSING_DAS_SETTINGS):
       # Because we don't have FSD 14 detection outside of a set of FW, we should check if this FW is accidentally missing from FSD_14_FW
-      # 1. If in Autosteer or FSD, already caught by invalidLkasSetting
+      # 1. If in Autosteer or FSD, already caught by invalidLkasSetting (or opt-in stock Autosteer passthrough)
       # 2. If in TACC and DAS ever sends ANGLE_CONTROL (1), we can infer it's trying to do LKAS on FSD 14+
       # NOTE: Tesla's latest firmware changed ELDA (Emergency Lane Departure Assist) to use ANGLE_CONTROL (1)
       # instead of EMERGENCY_LANE_KEEP (3). Exclude ELDA by checking eac_status so it doesn't latch suspected_fsd14.
-      eac_is_emergency = eac_status == "EMERGENCY_LANE_KEEP"
-      angle_control = cp_ap_party.vl["DAS_steeringControl"]["DAS_steeringControlType"] == 1 and not eac_is_emergency  # ANGLE_CONTROL, excluding ELDA
+      angle_control = (steer_ctrl_type == 1 and not eac_is_emergency and ret.teslaStockAutosteerState == 0)  # ANGLE_CONTROL, excluding ELDA & stock AP
       if not ret.invalidLkasSetting and angle_control and not self.CP.flags & TeslaFlags.FSD_14:
         self.suspected_fsd14 = True
         self.suspected_fsd14_clear_frames = 0

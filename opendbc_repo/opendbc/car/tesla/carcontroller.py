@@ -36,6 +36,20 @@ class CarController(CarControllerBase):
   def update(self, CC, CS, now_nanos):
     actuators = CC.actuators
     can_sends = []
+
+    if getattr(CS.out, "teslaStockAutosteerState", 0) != 0:
+      if self.speed_sync is not None:
+        self.speed_sync.cancel(time.clock_gettime_ns(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC)), "stock autopilot active")
+      self.apply_angle_last = CS.out.steeringAngleDeg
+      self.apply_angle_out = CS.out.steeringAngleDeg
+      if self.coop_steering:
+        self.coop_steer.reset_override_state(CS.out.steeringAngleDeg)
+      new_actuators = actuators.as_builder()
+      new_actuators.steeringAngleDeg = self.apply_angle_out
+      new_actuators.accel = 0.0
+      self.frame += 1
+      return new_actuators, can_sends
+
     if self.speed_sync is not None:
       can_sends.extend(self.speed_sync.update(CC, CS, time.clock_gettime_ns(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))))
     else:

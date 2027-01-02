@@ -15,6 +15,17 @@ The former behavior could repeatedly report `0x39D IBST_status not valid` and ma
 
 > This change does not alter how braking is commanded. It standardizes the CAN source used to detect the driver's brake input.
 
+## Stock EAP/NOA double-pull passthrough
+
+`TeslaAllowStockAutosteer` defaults to OFF and requires a full device reboot after changing it. It is only enabled on Model 3/Y vehicles transmitting 8-byte `0x39B (DAS_status)` and 8-byte `0x293 (DAS_settings)` on bus 2 (HW3 and legacy HW4). `HW4 Gen2` vehicles continue to require stock Autosteer OFF.
+
+With the vehicle set to **Double Pull** activation and stock Autosteer/NOA enabled:
+
+- **Single pull (TACC)**: when stock DAS is not requesting steering (`DAS_steeringControlType == 0`), carrotpilot controls lateral and longitudinal driving as usual.
+- **Double pull (stock AP/NOA)**: when stock DAS actively commands `ANGLE_CONTROL` (excluding `EMERGENCY_LANE_KEEP` / ELDA) with `DAS_autopilotState` in 2..5 while cruising, Panda dynamically forwards stock `0x488`, `0x27D`, and `0x2B9` from bus 2 to bus 0 while carrotpilot stops transmitting control, automatic turn signal, and speed-sync frames. The UI distinguishes stock AP from stock NOA (5).
+- **Manual-disengage hold**: if you steer out of stock AP/NOA back to TACC, carrotpilot stays inhibited until cruise is completely cancelled so it cannot unexpectedly grab steering. Cancel cruise, then single-pull to return to carrotpilot.
+- `ACTIVE_FSD (6)` and fault/abort/SNA states (8/9/14/15) remain blocked.
+
 <a id="automatic-cruise-speed"></a>
 ## Ring speed and factory controls
 

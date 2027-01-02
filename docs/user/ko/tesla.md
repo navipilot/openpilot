@@ -15,6 +15,17 @@ carrotpilot은 지원되는 Tesla Model 3와 Model Y에서 차량 속도, 조향
 
 > 이 변경은 브레이크를 직접 제어하는 방식이 아니라 운전자의 브레이크 입력을 감지하는 CAN 소스를 통일한 것입니다.
 
+## 순정 EAP/NOA 더블풀 허용
+
+`TeslaAllowStockAutosteer`는 기본 꺼짐이며 변경 후 장치를 재부팅해야 합니다. 버스 2에서 8바이트 `0x39B (DAS_status)`와 8바이트 `0x293 (DAS_settings)`를 송신하는 Model 3/Y(HW3 및 기존 HW4)에서만 활성화되며, `HW4 Gen2`에서는 기존처럼 순정 Autosteer를 끄고 사용해야 합니다.
+
+차량 설정에서 Autopilot 활성화를 **더블풀(2회 당김)**로 두고 Autosteer/NOA를 켠 상태에서 다음과 같이 동작합니다.
+
+- **1회 당김(TACC)**: 순정 조향 요청이 없으면(`DAS_steeringControlType == 0`) carrotpilot이 횡·종 제어를 담당합니다.
+- **2회 당김(순정 AP/NOA)**: 순정이 실제로 `ANGLE_CONTROL` 조향을 요청하고(`EPAS3S_eacStatus != EMERGENCY_LANE_KEEP`) `DAS_autopilotState`가 2~5일 때 Panda가 버스 2의 `0x488`, `0x27D`, `0x2B9`를 버스 0으로 투명 전달하며 carrotpilot은 모든 제어·자동 방향지시등·속도 동기화 송신을 중단합니다. 화면에는 순정 AP와 순정 NOA(5)가 구분 표시됩니다.
+- **수동 해제 후 보호**: 핸들을 돌려 순정 AP/NOA를 해제해 TACC로 내려오더라도 크루즈가 완전히 취소될 때까지 carrotpilot이 조향을 다시 잡지 않습니다. 크루즈를 완전히 끈 뒤 1회 당김으로 복귀합니다.
+- `ACTIVE_FSD (6)` 및 오류·알 수 없음 상태(8/9/14/15)는 계속 차단합니다.
+
 <a id="automatic-cruise-speed"></a>
 ## 링 리모컨과 순정 입력
 

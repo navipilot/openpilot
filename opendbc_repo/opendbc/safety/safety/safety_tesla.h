@@ -24,6 +24,15 @@ static bool tesla_stock_steering_control_prev = false;
 static bool tesla_summon = false;
 static bool tesla_summon_prev = false;
 
+// Opt-in stock Autosteer/EAP/NOA passthrough (HW3 / legacy 8B 0x39B DAS_status)
+static bool tesla_allow_stock_autosteer = false;
+static bool tesla_stock_autosteer_latched = false;
+static bool tesla_stock_ap_blocked = false;
+static bool tesla_cruise_active = false;
+static bool tesla_epas_emergency = false;
+static bool tesla_stock_angle_control = false;
+static uint8_t tesla_das_autopilot_state = 0U;
+
 static int tesla_get_steer_ctrl_type(const int ctrl_type) {
   // Returns the flipped control type for FSD 14 vehicles
   int steer_ctrl_type = ctrl_type;
@@ -35,6 +44,37 @@ static int tesla_get_steer_ctrl_type(const int ctrl_type) {
     }
   }
   return steer_ctrl_type;
+}
+
+static bool tesla_das_ap_unsupported(const uint8_t ap_state) {
+  return (ap_state == 6U) || (ap_state == 8U) || (ap_state == 9U) || (ap_state == 14U) || (ap_state == 15U);
+}
+
+static void tesla_update_stock_autosteer_latch(void) {
+  if (!tesla_allow_stock_autosteer) {
+    tesla_stock_autosteer_latched = false;
+    tesla_stock_ap_blocked = false;
+    return;
+  }
+  const bool unsupported = tesla_das_ap_unsupported(tesla_das_autopilot_state);
+  const bool ap_supported = (tesla_das_autopilot_state >= 2U) && (tesla_das_autopilot_state <= 5U);
+  const bool angle_active = tesla_stock_angle_control && !tesla_epas_emergency;
+
+  if (unsupported) {
+    tesla_stock_ap_blocked = true;
+    tesla_stock_autosteer_latched = false;
+    controls_allowed = false;
+    return;
+  }
+  tesla_stock_ap_blocked = false;
+
+  // Latch only when stock DAS actively commands angle control (not TACC-only, not ELDA)
+  if (tesla_cruise_active && angle_active && ap_supported) {
+    tesla_stock_autosteer_latched = true;
+    controls_allowed = false;
+  } else if (!tesla_cruise_active && !angle_active) {
+    tesla_stock_autosteer_latched = false;
+  }
 }
 
 static void tesla_rx_hook(const CANPacket_t *to_push) {
@@ -49,6 +89,10 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
       // Store it 1/10 deg to match steering request
       int angle_meas_new = (((GET_BYTE(to_push, 4) & 0x3FU) << 8) | GET_BYTE(to_push, 5)) - 8192U;
       update_sample(&angle_meas, angle_meas_new);
+      if (GET_LEN(to_push) == 8U) {
+        tesla_epas_emergency = ((GET_BYTE(to_push, 6) >> 5) & 0x07U) == 5U;  // EPAS3S_eacStatus == EMERGENCY_LANE_KEEP
+        tesla_update_stock_autosteer_latch();
+      }
     }
 
     // Vehicle speed
@@ -92,7 +136,9 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
                             (cruise_state == 6) ||  // PRE_FAULT
                             (cruise_state == 7);    // PRE_CANCEL
 
-      cruise_engaged = cruise_engaged && !tesla_summon;
+      tesla_cruise_active = cruise_engaged && !tesla_summon;
+      tesla_update_stock_autosteer_latch();
+      cruise_engaged = tesla_cruise_active && !tesla_stock_autosteer_latched && !tesla_stock_ap_blocked;
       vehicle_moving = cruise_state != 3; // STANDSTILL
       pcm_cruise_check(cruise_engaged);
     }
@@ -104,7 +150,12 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
       tesla_stock_aeb = (GET_BYTE(to_push, 2) & 0x03U) == 1U;
     }
 
-    // DAS_steeringControl: detect stock steering control (LDA, ELDA, Autopark)
+    if (tesla_allow_stock_autosteer && (addr == 0x39b) && (GET_LEN(to_push) == 8U)) {
+      tesla_das_autopilot_state = GET_BYTE(to_push, 0) & 0x0FU;
+      tesla_update_stock_autosteer_latch();
+    }
+
+    // DAS_steeringControl: detect stock steering control (LDA, ELDA, Autopark, or opt-in stock Autosteer)
     if (addr == 0x488) {
       int steering_control_type = GET_BYTE(to_push, 2) >> 6;
       bool tesla_stock_steering_control_now = steering_control_type != 0;  // any non-NONE
@@ -118,6 +169,9 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
         tesla_stock_steering_control = false;
       }
       tesla_stock_steering_control_prev = tesla_stock_steering_control_now;
+      tesla_stock_angle_control = (GET_LEN(to_push) == 4U) &&
+                                  (steering_control_type == tesla_get_steer_ctrl_type(1));
+      tesla_update_stock_autosteer_latch();
     }
   }
 
@@ -167,8 +221,8 @@ static bool tesla_tx_hook(const CANPacket_t *to_send) {
   int addr = GET_ADDR(to_send);
   bool violation = false;
 
-  // Don't send any messages when Summon is active
-  if (tesla_summon) {
+  // Don't send any messages when Summon, opt-in stock Autosteer passthrough, or unsupported AP state is active
+  if (tesla_summon || tesla_stock_autosteer_latched || tesla_stock_ap_blocked) {
     violation = true;
   }
 
@@ -304,15 +358,18 @@ static int tesla_fwd_hook(CANPacket_t* to_send) {
 
   if (bus_num == 2) {
     bool block_msg = false;
+    const bool stock_passthrough = tesla_summon || tesla_stock_autosteer_latched ||
+                                   (tesla_stock_ap_blocked && tesla_stock_steering_control);
+    const bool first_frame_stock_steer = (addr == 0x488) && ((GET_BYTE(to_send, 2) >> 6) != 0);
 
-    if (!tesla_summon) {
+    if (!stock_passthrough) {
       // APS_eacMonitor
       if (addr == 0x27d) {
         block_msg = true;
       }
 
-      // DAS_steeringControl: block when no stock steering conflict
-      if ((addr == 0x488) && !tesla_stock_steering_control) {
+      // DAS_steeringControl: block when no stock steering conflict (including the very first non-zero frame)
+      if ((addr == 0x488) && !tesla_stock_steering_control && !first_frame_stock_steer) {
         block_msg = true;
       }
 
@@ -357,10 +414,18 @@ static safety_config tesla_init(uint16_t param) {
   const uint16_t TESLA_FLAG_FSD_14 = 2;
   const uint16_t TESLA_FLAG_AUTO_SPEED_LIMIT = 4;
   const uint16_t TESLA_FLAG_HW4_GEN2 = 16;
+  const uint16_t TESLA_FLAG_ALLOW_STOCK_AUTOSTEER = 64;
   const bool tesla_hw4_gen2 = GET_FLAG(param, TESLA_FLAG_HW4_GEN2);
   tesla_fsd_14 = GET_FLAG(param, TESLA_FLAG_FSD_14);
   tesla_auto_speed_limit = GET_FLAG(param, TESLA_FLAG_AUTO_SPEED_LIMIT);
   tesla_auto_turn_signals = GET_FLAG(param, 8U);
+  tesla_allow_stock_autosteer = !tesla_hw4_gen2 && GET_FLAG(param, TESLA_FLAG_ALLOW_STOCK_AUTOSTEER);
+  tesla_stock_autosteer_latched = false;
+  tesla_stock_ap_blocked = false;
+  tesla_cruise_active = false;
+  tesla_epas_emergency = false;
+  tesla_stock_angle_control = false;
+  tesla_das_autopilot_state = 0U;
   tesla_turn_template_valid = false;
   tesla_turn_direction = 0U;
   tesla_turn_count = 0U;

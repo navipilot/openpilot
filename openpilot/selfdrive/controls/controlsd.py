@@ -172,8 +172,9 @@ class Controls:
     CC.longActive = CC.enabled and not any(e.overrideLongitudinal for e in self.sm['onroadEvents']) and self.CP.openpilotLongitudinalControl
     inhibit_faulted_controls(CC, self.sm['onroadEvents'])
 
-    # AlwaysLateral must also stop while manager drains workers for this reboot.
-    if self.params.get_bool("ImpactDashcamReboot"):
+    # AlwaysLateral must also stop while manager drains workers for this reboot,
+    # or while opt-in Tesla stock Autosteer/EAP passthrough owns the vehicle.
+    if self.params.get_bool("ImpactDashcamReboot") or getattr(CS, "teslaStockAutosteerState", 0) != 0:
       CC.enabled = CC.latActive = CC.longActive = False
 
     actuators = CC.actuators
@@ -339,7 +340,8 @@ class Controls:
     #    self.params.put_int("SoftRestartTriggered", 1)
 
     CC.cruiseControl.override = CC.enabled and not CC.longActive and self.CP.openpilotLongitudinalControl
-    CC.cruiseControl.cancel = CS.cruiseState.enabled and (not CC.enabled or not self.CP.pcmCruise)
+    CC.cruiseControl.cancel = (CS.cruiseState.enabled and (not CC.enabled or not self.CP.pcmCruise)
+                               and getattr(CS, "teslaStockAutosteerState", 0) == 0)
 
     carrot_man = get_carrot_man(self.sm)
     desired_kph = CS.vCruiseCluster if carrot_man is None else min(CS.vCruiseCluster, carrot_man.desiredSpeed)

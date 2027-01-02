@@ -55,6 +55,13 @@ class CarInterface(CarInterfaceBase):
     elif 0x293 not in fingerprint[CANBUS.autopilot_party]:
       ret.flags |= TeslaFlags.MISSING_DAS_SETTINGS.value
 
+    if (not hw4_gen2 and candidate in (CAR.TESLA_MODEL_3, CAR.TESLA_MODEL_Y) and
+        fingerprint[CANBUS.autopilot_party].get(0x39B) == 8 and
+        fingerprint[CANBUS.autopilot_party].get(0x293) == 8 and
+        Params().get_bool("TeslaAllowStockAutosteer")):
+      ret.flags |= TeslaFlags.ALLOW_STOCK_AUTOSTEER.value
+      ret.safetyConfigs[0].safetyParam |= TeslaSafetyFlags.ALLOW_STOCK_AUTOSTEER.value
+
     # Radar support is intended to work for:
     # - Tesla Model 3 vehicles built approximately mid-2017 through early-2021
     # - Tesla Model Y vehicles built approximately mid-2020 through early-2021

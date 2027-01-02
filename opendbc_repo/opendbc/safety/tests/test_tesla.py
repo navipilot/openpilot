@@ -414,6 +414,111 @@ class TestTeslaSpeedSyncSafety(TestTeslaLongitudinalSafety):
     self.safety.init_tests()
 
 
+class TestTeslaStockAutosteerSafety(TestTeslaLongitudinalSafety):
+  def setUp(self):
+    super().setUp()
+    flags = TeslaSafetyFlags.LONG_CONTROL | TeslaSafetyFlags.ALLOW_STOCK_AUTOSTEER
+    self.safety.set_safety_hooks(CarParams.SafetyModel.tesla, flags)
+    self.safety.init_tests()
+
+  def _das_status_msg(self, ap_state: int, bus: int = 2):
+    return self.packer.make_can_msg_panda("DAS_status", bus, {"DAS_autopilotState": ap_state})
+
+  def _stock_steer_msg(self, ctrl_type: int, bus: int = 2):
+    return self.packer.make_can_msg_panda("DAS_steeringControl", bus, {"DAS_steeringControlType": ctrl_type})
+
+  def _epas_status_msg(self, eac_status: int):
+    return self.packer.make_can_msg_panda("EPAS3S_sysStatus", 0, {"EPAS3S_eacStatus": eac_status})
+
+  def _eac_monitor_msg(self, bus: int = 2):
+    return self.packer.make_can_msg_panda("APS_eacMonitor", bus, {"APS_eacAllow": 1})
+
+  def test_tacc_reporting_ap_state_3_without_steering_stays_in_carrot(self):
+    # Some firmwares report DAS_autopilotState=3 during plain TACC (steer=0). Must NOT latch passthrough.
+    self.assertTrue(self._rx(self._epas_status_msg(1)))
+    self.assertTrue(self._rx(self._das_status_msg(3)))
+    self.assertTrue(self._rx(self._stock_steer_msg(0)))
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.assertTrue(self.safety.get_controls_allowed())
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), -1)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_APS_eacMonitor), -1)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), -1)
+    self.assertTrue(self._tx(self._angle_cmd_msg(0, True)))
+    self.assertTrue(self._tx(self._accel_msg(0.5)))
+
+  def test_elda_emergency_steering_does_not_latch_full_passthrough(self):
+    # ELDA (steer_type=3 or EPAS3S_eacStatus=5) forwards 0x488 for safety, but must NOT latch full AP passthrough.
+    self.assertTrue(self._rx(self._das_status_msg(2)))
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.assertTrue(self._rx(self._epas_status_msg(5)))  # EMERGENCY_LANE_KEEP
+    self.assertTrue(self._rx(self._stock_steer_msg(3)))
+    self.assertTrue(self.safety.get_controls_allowed())
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), 0)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), -1)
+    self.assertFalse(self._tx(self._angle_cmd_msg(0, True)))
+
+  def test_stock_autosteer_dynamic_passthrough_and_manual_hold(self):
+    # Single pull (TACC, ap_state=2, steer=0): Carrot controls allowed
+    self.assertTrue(self._rx(self._epas_status_msg(1)))
+    self.assertTrue(self._rx(self._das_status_msg(2)))
+    self.assertTrue(self._rx(self._stock_steer_msg(0)))
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.assertTrue(self.safety.get_controls_allowed())
+    self.assertTrue(self._tx(self._angle_cmd_msg(0, True)))
+    self.assertTrue(self._tx(self._accel_msg(0.5)))
+
+    # Double pull (EAP/NOA: ap_state=5 + ANGLE_CONTROL=1): controls_allowed drops, bus 2->0 forwards 0x488/0x27D/0x2B9
+    self.assertTrue(self._rx(self._das_status_msg(5)))
+    self.assertTrue(self._rx(self._stock_steer_msg(1)))
+    self.assertFalse(self.safety.get_controls_allowed())
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), 0)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_APS_eacMonitor), 0)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), 0)
+    self.assertFalse(self._tx(self._angle_cmd_msg(0, False)))
+    self.assertFalse(self._tx(self._eac_monitor_msg(bus=0)))
+    self.assertFalse(self._tx(self._accel_msg(0.0)))
+
+    # Manual steer-out back to TACC (ap_state=2, steer=0, cruise still ON): latch holds until cruise cancels
+    self.assertTrue(self._rx(self._das_status_msg(2)))
+    self.assertTrue(self._rx(self._stock_steer_msg(0)))
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.assertFalse(self.safety.get_controls_allowed())
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), 0)
+    self.assertFalse(self._tx(self._angle_cmd_msg(0, False)))
+
+    # Full cruise cancel clears latch; next single pull restores Carrot control
+    self.assertTrue(self._rx(self._pcm_status_msg(False)))
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), -1)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_APS_eacMonitor), -1)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), -1)
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.assertTrue(self.safety.get_controls_allowed())
+    self.assertTrue(self._tx(self._angle_cmd_msg(0, True)))
+
+  def test_fsd_and_fault_states_block_carrot_without_split_brain(self):
+    self.assertTrue(self._rx(self._epas_status_msg(1)))
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    for bad_state in (6, 8, 9, 14, 15):
+      with self.subTest(bad_state=bad_state):
+        self.assertTrue(self._rx(self._das_status_msg(bad_state)))
+        self.assertTrue(self._rx(self._stock_steer_msg(1)))
+        self.assertFalse(self.safety.get_controls_allowed())
+        self.assertFalse(self._tx(self._angle_cmd_msg(0, False)))
+        self.assertFalse(self._tx(self._accel_msg(0.0)))
+        self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), 0)
+        self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), 0)
+
+  def test_hw4_gen2_ignores_allow_stock_autosteer_flag(self):
+    flags = TeslaSafetyFlags.LONG_CONTROL | TeslaSafetyFlags.HW4_GEN2 | TeslaSafetyFlags.ALLOW_STOCK_AUTOSTEER
+    self.safety.set_safety_hooks(CarParams.SafetyModel.tesla, flags)
+    self.safety.init_tests()
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.assertTrue(self._rx(self._das_status_msg(5)))
+    self.assertTrue(self._rx(self._stock_steer_msg(1)))
+    self.assertTrue(self.safety.get_controls_allowed())
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), -1)
+
+
 class Gen2SafetyMixin:
   def setUp(self):
     super().setUp()

@@ -261,6 +261,7 @@ class Car:
       return
     self.v_cruise_helper.tesla_action = None
     if (not CS.canValid or CS.canTimeout or CS.vehicleSensorsInvalid or CS.gearShifter != car.CarState.GearShifter.drive
+        or getattr(CS, "teslaStockAutosteerState", 0) != 0
         or CS.buttonEvents or not self.sm.alive["carControl"] or not self.sm.valid["carControl"]
         or not 0 <= now - self.sm.logMonoTime["carControl"] <= 200_000_000):
       self.tesla_lane_event = 0
@@ -323,7 +324,7 @@ class Car:
       signal_now = can_list[-1][0] if REPLAY and can_list else time.clock_gettime_ns(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))
       self.tesla_signals.observe_driver(CS, signal_now)
       self.tesla_signals.observe(can_list, signal_now)
-      urgent_sends = self.tesla_signals.take_sends(signal_now, cancel_only=True)
+      urgent_sends = self.tesla_signals.take_sends(signal_now, cancel_only=True) if getattr(CS, "teslaStockAutosteerState", 0) == 0 else []
       if urgent_sends:
         self.can_callbacks[1](urgent_sends)
       CS.autoTurnSignalDirection = self.tesla_signals.owned_direction
@@ -520,7 +521,7 @@ class Car:
       self.apply_timing.mark('apply_ci')
       can_sends = self.kick_output.isolate(can_sends, model_v2, time.monotonic())
       self.apply_timing.mark('apply_isolate')
-      if self.tesla_signals.configured:
+      if self.tesla_signals.configured and getattr(CS, "teslaStockAutosteerState", 0) == 0:
         fresh = all(self.sm.seen[s] and self.sm.alive[s] and self.sm.valid[s] and
                     0 <= time.monotonic() - self.sm.recv_time[s] <= 0.2 for s in ('carControl', 'modelV2'))
         signal_now = now_nanos if REPLAY else time.clock_gettime_ns(getattr(time, "CLOCK_BOOTTIME", time.CLOCK_MONOTONIC))

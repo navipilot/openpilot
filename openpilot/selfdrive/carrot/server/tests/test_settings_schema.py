@@ -102,6 +102,7 @@ def test_tesla_switches_have_a_dedicated_browser_group(settings):
   driving = next(category for category in categories if category["id"] == "DRIVING")
   tesla = next(group for group in driving["groups"] if group["id"] == "TESLA")
   expected = [
+    "TeslaAllowStockAutosteer",
     "TeslaAutoTurnSignals", "TeslaCanTrafficStop", "TeslaManualLaneSignals",
     "TeslaModelDesireSignals", "TeslaModelPathSignals", "TeslaAutoSpeedLimit",
     "TeslaSpeedSync", "TeslaDashSpeed", "TeslaWheelHoldAction", "TeslaStalkHoldAction",
