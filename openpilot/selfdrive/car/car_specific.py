@@ -235,7 +235,7 @@ class CarSpecificEvents:
       events.add(EventName.vehicleSensorsInvalid)
     if CS.invalidLkasSetting:
       events.add(EventName.invalidLkasSetting)
-    if getattr(CS, "teslaStockAutosteerState", 0) != 0:
+    if getattr(CS, "teslaStockAutosteerState", 0) in (1, 2, 3):
       events.add(EventName.teslaStockAutosteer)
     if CS.lowSpeedAlert:
       events.add(EventName.belowSteerSpeed)
@@ -299,8 +299,11 @@ class CarSpecificEvents:
     # we engage when pcm is active (rising edge)
     # enabling can optionally be blocked by the car interface
     if pcm_enable:
-      if (CS.cruiseState.enabled and not CS_prev.cruiseState.enabled and allow_enable
-          and getattr(CS, "teslaStockAutosteerState", 0) == 0):
+      stock_ap_now = getattr(CS, "teslaStockAutosteerState", 0)
+      stock_ap_prev = getattr(CS_prev, "teslaStockAutosteerState", 0)
+      grace_released = stock_ap_prev == 4 and stock_ap_now == 0
+      if (CS.cruiseState.enabled and (not CS_prev.cruiseState.enabled or grace_released)
+          and allow_enable and stock_ap_now == 0):
         events.add(EventName.pcmEnable)
       elif not CS.cruiseState.enabled:
         events.add(EventName.pcmDisable)

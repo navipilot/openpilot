@@ -343,7 +343,7 @@ struct CarState {
     autosteerConfigured @1;
     unexpectedSteering @2;
   }
-  teslaStockAutosteerState @157 :UInt8; # 0 off, 1 stock AP (3/4), 2 stock NOA (5), 3 hold after manual disengage until cruise cancels
+  teslaStockAutosteerState @157 :UInt8; # 0 off, 1 stock AP (3/4), 2 stock NOA (5), 3 hold after manual disengage, 4 silent double-pull grace
 
   struct VehicleNaviExitPoint {
     source @0 :UInt8; # 1 stub (0x09A/0x4B5 branch point), 2 taper (0x094 ptype 16 lane zone start)

@@ -15,6 +15,7 @@ ButtonType = structs.CarState.ButtonEvent.Type
 
 TESLA_GAS_PRESS_ON = 0.8
 TESLA_GAS_PRESS_OFF = 0.4
+TESLA_DOUBLE_PULL_GRACE_NS = 650_000_000
 TESLA_TPMS_PRESSURE_SNA = 255 * 0.025
 TESLA_TPMS_BAR_TO_PSI = 14.5037738
 TESLA_TPMS_MAX_AGE_NS = 10_000_000_000
@@ -66,6 +67,8 @@ class CarState(CarStateBase):
     self.suspected_fsd14 = False
     self.suspected_fsd14_clear_frames = 0
     self.stock_autosteer_latched = False
+    self.double_pull_grace_until_ns = 0
+    self.stock_cruise_enabled_prev = False
 
     self.hands_on_level = 0
     self.gas_pressed = False
@@ -397,18 +400,28 @@ class CarState(CarStateBase):
       ap_state = int(cp_ap_party.vl["DAS_status"]["DAS_autopilotState"])
       ap_unsupported = ap_state in (6, 8, 9, 14, 15)
       ap_supported = ap_state in (2, 3, 4, 5)
-      stock_angle_active = (steer_ctrl_type == angle_ctrl_type) and not eac_is_emergency
+      stock_angle_active = steer_ctrl_type == angle_ctrl_type
 
       if ap_unsupported:
         self.stock_autosteer_latched = False
+        self.double_pull_grace_until_ns = 0
         ret.teslaStockAutosteerState = 0
         ret.invalidLkasSetting = True
         ret.teslaLkasBlockReason = "unexpectedSteering"
       else:
+        # Hold off Carrot steering/longitudinal for 650 ms on single pull when stock AP is AVAILABLE (2),
+        # so EPAS stays EAC_AVAILABLE and stock DAS accepts a second stalk pull into EAP/NOA.
+        if (ret.cruiseState.enabled and not self.stock_cruise_enabled_prev and
+            ap_state == 2 and not self.stock_autosteer_latched):
+          self.double_pull_grace_until_ns = now + TESLA_DOUBLE_PULL_GRACE_NS
+        elif not ret.cruiseState.enabled:
+          self.double_pull_grace_until_ns = 0
+
         # Mirror safety_tesla.h: latch only when stock DAS actively commands angle control
-        # (never on TACC-only ap_state=3 with steer=0, and never on ELDA).
+        # (never on TACC-only ap_state=3 with steer=0, and never on ELDA steer_ctrl_type=3).
         if ret.cruiseState.enabled and stock_angle_active and ap_supported:
           self.stock_autosteer_latched = True
+          self.double_pull_grace_until_ns = 0
         elif not ret.cruiseState.enabled and not stock_angle_active:
           self.stock_autosteer_latched = False
 
@@ -419,9 +432,13 @@ class CarState(CarStateBase):
             ret.teslaStockAutosteerState = 1  # Stock AP (ACTIVE_NOMINAL / ACTIVE_RESTRICTED)
           else:
             ret.teslaStockAutosteerState = 3  # Hold after manual disengage until cruise cancels
+        elif self.double_pull_grace_until_ns > 0 and now < self.double_pull_grace_until_ns:
+          ret.teslaStockAutosteerState = 4  # Silent 650 ms double-pull grace window
         else:
+          self.double_pull_grace_until_ns = 0
           ret.teslaStockAutosteerState = 0
         ret.invalidLkasSetting = False
+      self.stock_cruise_enabled_prev = ret.cruiseState.enabled
     elif not (self.CP.flags & TeslaFlags.MISSING_DAS_SETTINGS):
       cp_das_settings = cp_party if (self.CP.flags & TeslaFlags.HW4_GEN2) else cp_ap_party
       ret.invalidLkasSetting = cp_das_settings.vl["DAS_settings"]["DAS_autosteerEnabled"] != 0

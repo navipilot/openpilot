@@ -372,10 +372,10 @@ class TestTeslaStockAutosteerSafety(TestTeslaLongitudinalSafety):
     self.assertTrue(self._tx(self._accel_msg(0.5)))
 
   def test_elda_emergency_steering_does_not_latch_full_passthrough(self):
-    # ELDA (steer_type=3 or EPAS3S_eacStatus=5) forwards 0x488 for safety, but must NOT latch full AP passthrough.
+    # ELDA (steer_type=3) forwards 0x488 for safety, but must NOT latch full AP passthrough.
     self.assertTrue(self._rx(self._das_status_msg(2)))
     self.assertTrue(self._rx(self._pcm_status_msg(True)))
-    self.assertTrue(self._rx(self._epas_status_msg(5)))  # EMERGENCY_LANE_KEEP
+    self.safety.set_timer(700_000)  # past 650 ms double-pull grace
     self.assertTrue(self._rx(self._stock_steer_msg(3)))
     self.assertTrue(self.safety.get_controls_allowed())
     self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), 0)
@@ -383,16 +383,31 @@ class TestTeslaStockAutosteerSafety(TestTeslaLongitudinalSafety):
     self.assertFalse(self._tx(self._angle_cmd_msg(0, True)))
 
   def test_stock_autosteer_dynamic_passthrough_and_manual_hold(self):
-    # Single pull (TACC, ap_state=2, steer=0): Carrot controls allowed
-    self.assertTrue(self._rx(self._epas_status_msg(1)))
+    # Single pull (TACC, ap_state=2, steer=0): enters 650 ms double-pull grace window first
     self.assertTrue(self._rx(self._das_status_msg(2)))
     self.assertTrue(self._rx(self._stock_steer_msg(0)))
     self.assertTrue(self._rx(self._pcm_status_msg(True)))
     self.assertTrue(self.safety.get_controls_allowed())
+    # During 650 ms grace, Panda forwards stock frames and blocks Carrot TX so EPAS stays EAC_AVAILABLE
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), 0)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_APS_eacMonitor), 0)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), 0)
+    self.assertFalse(self._tx(self._angle_cmd_msg(0, True)))
+    self.assertFalse(self._tx(self._accel_msg(0.5)))
+
+    # After 650 ms with no 2nd pull, grace expires and Carrot controls seamlessly engage
+    self.safety.set_timer(650_000)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), -1)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_APS_eacMonitor), -1)
+    self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), -1)
     self.assertTrue(self._tx(self._angle_cmd_msg(0, True)))
     self.assertTrue(self._tx(self._accel_msg(0.5)))
 
-    # Double pull (EAP/NOA: ap_state=5 + ANGLE_CONTROL=1): controls_allowed drops, bus 2->0 forwards 0x488/0x27D/0x2B9
+    # Cancel cruise, then double pull within 250 ms into EAP/NOA (ap_state=5 + ANGLE_CONTROL=1)
+    self.assertTrue(self._rx(self._pcm_status_msg(False)))
+    self.safety.set_timer(1_000_000)
+    self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.safety.set_timer(1_250_000)
     self.assertTrue(self._rx(self._das_status_msg(5)))
     self.assertTrue(self._rx(self._stock_steer_msg(1)))
     self.assertFalse(self.safety.get_controls_allowed())
@@ -411,12 +426,14 @@ class TestTeslaStockAutosteerSafety(TestTeslaLongitudinalSafety):
     self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), 0)
     self.assertFalse(self._tx(self._angle_cmd_msg(0, False)))
 
-    # Full cruise cancel clears latch; next single pull restores Carrot control
+    # Full cruise cancel clears latch; next single pull after grace restores Carrot control
     self.assertTrue(self._rx(self._pcm_status_msg(False)))
     self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_steeringControl), -1)
     self.assertEqual(self.safety.safety_fwd_hook(2, MSG_APS_eacMonitor), -1)
     self.assertEqual(self.safety.safety_fwd_hook(2, MSG_DAS_Control), -1)
+    self.safety.set_timer(2_000_000)
     self.assertTrue(self._rx(self._pcm_status_msg(True)))
+    self.safety.set_timer(2_700_000)
     self.assertTrue(self.safety.get_controls_allowed())
     self.assertTrue(self._tx(self._angle_cmd_msg(0, True)))
 

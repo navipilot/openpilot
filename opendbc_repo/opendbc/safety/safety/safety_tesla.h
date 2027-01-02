@@ -23,9 +23,13 @@ static bool tesla_allow_stock_autosteer = false;
 static bool tesla_stock_autosteer_latched = false;
 static bool tesla_stock_ap_blocked = false;
 static bool tesla_cruise_active = false;
-static bool tesla_epas_emergency = false;
+static bool tesla_cruise_active_prev = false;
+static bool tesla_double_pull_grace = false;
+static uint32_t tesla_double_pull_grace_ts = 0U;
 static bool tesla_stock_angle_control = false;
 static uint8_t tesla_das_autopilot_state = 0U;
+
+#define TESLA_DOUBLE_PULL_GRACE_US 650000U
 
 static int tesla_get_steer_ctrl_type(const int ctrl_type) {
   // Returns the flipped control type for FSD 14 vehicles
@@ -44,19 +48,33 @@ static bool tesla_das_ap_unsupported(const uint8_t ap_state) {
   return (ap_state == 6U) || (ap_state == 8U) || (ap_state == 9U) || (ap_state == 14U) || (ap_state == 15U);
 }
 
+static bool tesla_in_double_pull_grace(void) {
+  if (!tesla_double_pull_grace) {
+    return false;
+  }
+  if (!tesla_cruise_active || tesla_stock_autosteer_latched || tesla_stock_ap_blocked ||
+      (get_ts_elapsed(microsecond_timer_get(), tesla_double_pull_grace_ts) >= TESLA_DOUBLE_PULL_GRACE_US)) {
+    tesla_double_pull_grace = false;
+    return false;
+  }
+  return true;
+}
+
 static void tesla_update_stock_autosteer_latch(void) {
   if (!tesla_allow_stock_autosteer) {
     tesla_stock_autosteer_latched = false;
     tesla_stock_ap_blocked = false;
+    tesla_double_pull_grace = false;
     return;
   }
   const bool unsupported = tesla_das_ap_unsupported(tesla_das_autopilot_state);
   const bool ap_supported = (tesla_das_autopilot_state >= 2U) && (tesla_das_autopilot_state <= 5U);
-  const bool angle_active = tesla_stock_angle_control && !tesla_epas_emergency;
+  const bool angle_active = tesla_stock_angle_control;
 
   if (unsupported) {
     tesla_stock_ap_blocked = true;
     tesla_stock_autosteer_latched = false;
+    tesla_double_pull_grace = false;
     controls_allowed = false;
     return;
   }
@@ -65,9 +83,11 @@ static void tesla_update_stock_autosteer_latch(void) {
   // Latch only when stock DAS actively commands angle control (not TACC-only, not ELDA)
   if (tesla_cruise_active && angle_active && ap_supported) {
     tesla_stock_autosteer_latched = true;
+    tesla_double_pull_grace = false;
     controls_allowed = false;
   } else if (!tesla_cruise_active && !angle_active) {
     tesla_stock_autosteer_latched = false;
+    tesla_double_pull_grace = false;
   }
 }
 
@@ -83,10 +103,6 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
       // Store it 1/10 deg to match steering request
       int angle_meas_new = (((GET_BYTE(to_push, 4) & 0x3FU) << 8) | GET_BYTE(to_push, 5)) - 8192U;
       update_sample(&angle_meas, angle_meas_new);
-      if (GET_LEN(to_push) == 8U) {
-        tesla_epas_emergency = ((GET_BYTE(to_push, 6) >> 5) & 0x07U) == 5U;  // EPAS3S_eacStatus == EMERGENCY_LANE_KEEP
-        tesla_update_stock_autosteer_latch();
-      }
     }
 
     // Vehicle speed
@@ -131,6 +147,12 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
                             (cruise_state == 7);    // PRE_CANCEL
 
       tesla_cruise_active = cruise_engaged && !tesla_summon;
+      if (tesla_allow_stock_autosteer && tesla_cruise_active && !tesla_cruise_active_prev &&
+          (tesla_das_autopilot_state == 2U) && !tesla_stock_autosteer_latched && !tesla_stock_ap_blocked) {
+        tesla_double_pull_grace = true;
+        tesla_double_pull_grace_ts = microsecond_timer_get();
+      }
+      tesla_cruise_active_prev = tesla_cruise_active;
       tesla_update_stock_autosteer_latch();
       cruise_engaged = tesla_cruise_active && !tesla_stock_autosteer_latched && !tesla_stock_ap_blocked;
       vehicle_moving = cruise_state != 3; // STANDSTILL
@@ -202,8 +224,8 @@ static bool tesla_tx_hook(const CANPacket_t *to_send) {
   int addr = GET_ADDR(to_send);
   bool violation = false;
 
-  // Don't send any messages when Summon, opt-in stock Autosteer passthrough, or unsupported AP state is active
-  if (tesla_summon || tesla_stock_autosteer_latched || tesla_stock_ap_blocked) {
+  // Don't send any messages when Summon, double-pull grace, stock Autosteer passthrough, or unsupported AP state is active
+  if (tesla_summon || tesla_stock_autosteer_latched || tesla_stock_ap_blocked || tesla_in_double_pull_grace()) {
     violation = true;
   }
 
@@ -317,6 +339,7 @@ static int tesla_fwd_hook(CANPacket_t* to_send) {
   if (bus_num == 2) {
     bool block_msg = false;
     const bool stock_passthrough = tesla_summon || tesla_stock_autosteer_latched ||
+                                   tesla_in_double_pull_grace() ||
                                    (tesla_stock_ap_blocked && tesla_stock_steering_control);
     const bool first_frame_stock_steer = (addr == 0x488) && ((GET_BYTE(to_send, 2) >> 6) != 0);
 
@@ -372,7 +395,9 @@ static safety_config tesla_init(uint16_t param) {
   tesla_stock_autosteer_latched = false;
   tesla_stock_ap_blocked = false;
   tesla_cruise_active = false;
-  tesla_epas_emergency = false;
+  tesla_cruise_active_prev = false;
+  tesla_double_pull_grace = false;
+  tesla_double_pull_grace_ts = 0U;
   tesla_stock_angle_control = false;
   tesla_das_autopilot_state = 0U;
   tesla_turn_template_valid = false;

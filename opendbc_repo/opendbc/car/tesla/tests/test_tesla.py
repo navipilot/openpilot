@@ -329,8 +329,9 @@ class TestTeslaFingerprint(unittest.TestCase):
     self.assertEqual(ret.teslaStockAutosteerState, 0)
     self.assertFalse(ret.invalidLkasSetting)
 
-    # Double pull into AP (3) with active ANGLE_CONTROL (1): latches state 1 without suspected_fsd14
-    parsers[Bus.party].vl["EPAS3S_sysStatus"]["EPAS3S_eacStatus"] = 2  # EAC_ACTIVE
+    # Double pull into AP (3) with active ANGLE_CONTROL (1), even when HW3 reports EPAS3S_eacStatus=5:
+    # must latch state 1 without triggering suspected_fsd14.
+    parsers[Bus.party].vl["EPAS3S_sysStatus"]["EPAS3S_eacStatus"] = 5
     parsers[Bus.ap_party].vl["DAS_status"]["DAS_autopilotState"] = 3
     parsers[Bus.ap_party].vl["DAS_steeringControl"]["DAS_steeringControlType"] = 1
     ret = car_state.update(parsers)
