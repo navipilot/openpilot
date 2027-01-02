@@ -6,12 +6,6 @@
 
 static bool tesla_longitudinal = false;
 static bool tesla_stock_aeb = false;
-static bool tesla_auto_speed_limit = false;
-static bool tesla_speed_button_rx_template_valid = false;
-static uint8_t tesla_speed_button_rx_template[8] = {0U};
-static uint32_t tesla_speed_button_rx_timestamp = 0U;
-static bool tesla_speed_button_last_tx_valid = false;
-static uint32_t tesla_speed_button_last_tx_timestamp = 0U;
 
 // FSD 14 support: flips ANGLE_CONTROL and LANE_KEEP_ASSIST control types
 static bool tesla_fsd_14 = false;
@@ -175,19 +169,6 @@ static void tesla_rx_hook(const CANPacket_t *to_push) {
     }
   }
 
-  if (bus == 1) {
-    // Only a current, genuine idle right-wheel frame may be used as a TX
-    // template. This prevents synthesizing vehicle-bus controls.
-    if ((addr == 0x3C2U) && (GET_LEN(to_push) == 8U) &&
-        ((GET_BYTE(to_push, 0) & 0x03U) == 1U) && ((GET_BYTE(to_push, 3) & 0x3FU) == 0U)) {
-      for (int i = 0; i < 8; i++) {
-        tesla_speed_button_rx_template[i] = GET_BYTE(to_push, i);
-      }
-      tesla_speed_button_rx_template_valid = true;
-      tesla_speed_button_rx_timestamp = microsecond_timer_get();
-    }
-  }
-
   generic_rx_checks((addr == 0x488) && (bus == 0));  // DAS_steeringControl
   generic_rx_checks((addr == 0x27d) && (bus == 0));  // APS_eacMonitor
 
@@ -310,31 +291,8 @@ static bool tesla_tx_hook(const CANPacket_t *to_send) {
   }
 
   if (addr == 0x3C2U) {
-    if (tesla_sync_enabled) {
-      if (violation || !tesla_sync_tx(to_send, tesla_stock_aeb, tesla_summon, tesla_stock_steering_control)) {
-        violation = true;
-      }
-    } else {
-      const uint8_t tick = GET_BYTE(to_send, 3) & 0x3FU;
-      const bool tick_allowed = (tick == 1U) || (tick == 0x3FU);
-      bool template_matches = tesla_speed_button_rx_template_valid;
-      for (int i = 0; i < 8; i++) {
-        if (i == 3) {
-          template_matches &= (GET_BYTE(to_send, i) & 0xC0U) == (tesla_speed_button_rx_template[i] & 0xC0U);
-        } else {
-          template_matches &= GET_BYTE(to_send, i) == tesla_speed_button_rx_template[i];
-        }
-      }
-      const uint32_t now = microsecond_timer_get();
-      const bool template_fresh = get_ts_elapsed(now, tesla_speed_button_rx_timestamp) <= 1500000U;
-      const bool rate_allowed = !tesla_speed_button_last_tx_valid ||
-                                (get_ts_elapsed(now, tesla_speed_button_last_tx_timestamp) >= 250000U);
-      if (!(tesla_auto_speed_limit && controls_allowed && tick_allowed && template_matches && template_fresh && rate_allowed)) {
-        violation = true;
-      } else {
-        tesla_speed_button_last_tx_valid = true;
-        tesla_speed_button_last_tx_timestamp = now;
-      }
+    if (violation || !tesla_sync_enabled || !tesla_sync_tx(to_send, tesla_stock_aeb, tesla_summon, tesla_stock_steering_control)) {
+      violation = true;
     }
   }
 
@@ -395,13 +353,6 @@ static safety_config tesla_init(uint16_t param) {
     {0x27D, 0, 3},  // APS_eacMonitor
     {0x3E9, 1, 8},  // DAS_bodyControls, separately gated by AUTO_TURN_SIGNALS
   };
-  static const CanMsg TESLA_M3_Y_AUTO_SPEED_TX_MSGS[] = {
-    {0x488, 0, 4},  // DAS_steeringControl
-    {0x2b9, 0, 8},  // DAS_control
-    {0x27D, 0, 3},  // APS_eacMonitor
-    {0x3C2, 1, 8},  // VCLEFT_switchStatus
-    {0x3E9, 1, 8},  // DAS_bodyControls, separately gated by AUTO_TURN_SIGNALS
-  };
   static const CanMsg TESLA_M3_Y_SPEED_SYNC_TX_MSGS[] = {
     {0x488, 0, 4},  // DAS_steeringControl
     {0x2b9, 0, 8},  // DAS_control
@@ -412,12 +363,10 @@ static safety_config tesla_init(uint16_t param) {
   };
 
   const uint16_t TESLA_FLAG_FSD_14 = 2;
-  const uint16_t TESLA_FLAG_AUTO_SPEED_LIMIT = 4;
   const uint16_t TESLA_FLAG_HW4_GEN2 = 16;
   const uint16_t TESLA_FLAG_ALLOW_STOCK_AUTOSTEER = 64;
   const bool tesla_hw4_gen2 = GET_FLAG(param, TESLA_FLAG_HW4_GEN2);
   tesla_fsd_14 = GET_FLAG(param, TESLA_FLAG_FSD_14);
-  tesla_auto_speed_limit = GET_FLAG(param, TESLA_FLAG_AUTO_SPEED_LIMIT);
   tesla_auto_turn_signals = GET_FLAG(param, 8U);
   tesla_allow_stock_autosteer = !tesla_hw4_gen2 && GET_FLAG(param, TESLA_FLAG_ALLOW_STOCK_AUTOSTEER);
   tesla_stock_autosteer_latched = false;
@@ -444,10 +393,6 @@ static safety_config tesla_init(uint16_t param) {
   tesla_stock_aeb = false;
   tesla_stock_steering_control = false;
   tesla_stock_steering_control_prev = false;
-  tesla_speed_button_rx_template_valid = false;
-  tesla_speed_button_rx_timestamp = 0U;
-  tesla_speed_button_last_tx_valid = false;
-  tesla_speed_button_last_tx_timestamp = 0U;
   // we used to assume Summon on startup; instead we tolerate a short
   // window without TX (DI_state comes at 10 Hz). Panda safety will
   // reject TX until the first DI_state message clears tesla_summon.
@@ -478,16 +423,10 @@ static safety_config tesla_init(uint16_t param) {
     if (tesla_sync_enabled) {
       return BUILD_SAFETY_CFG(tesla_model3_y_rx_checks_gen2, TESLA_M3_Y_SPEED_SYNC_TX_MSGS);
     }
-    if (tesla_longitudinal && tesla_auto_speed_limit) {
-      return BUILD_SAFETY_CFG(tesla_model3_y_rx_checks_gen2, TESLA_M3_Y_AUTO_SPEED_TX_MSGS);
-    }
     return BUILD_SAFETY_CFG(tesla_model3_y_rx_checks_gen2, TESLA_M3_Y_TX_MSGS);
   }
   if (tesla_sync_enabled) {
     return BUILD_SAFETY_CFG(tesla_model3_y_rx_checks, TESLA_M3_Y_SPEED_SYNC_TX_MSGS);
-  }
-  if (tesla_longitudinal && tesla_auto_speed_limit) {
-    return BUILD_SAFETY_CFG(tesla_model3_y_rx_checks, TESLA_M3_Y_AUTO_SPEED_TX_MSGS);
   }
   return BUILD_SAFETY_CFG(tesla_model3_y_rx_checks, TESLA_M3_Y_TX_MSGS);
 }

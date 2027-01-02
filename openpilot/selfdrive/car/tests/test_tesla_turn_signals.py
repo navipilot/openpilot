@@ -944,7 +944,8 @@ def test_detected_extension_and_real_can1_stalk_reach_lamp_sender(direction, sta
   from opendbc.car.tesla.values import TeslaFlags
 
   cp = params(longitudinal=True)
-  assert cp.flags & TeslaFlags.AUTO_SPEED_LIMIT
+  assert cp.flags & TeslaFlags.HAS_VEHICLE_BUS
+  assert cp.flags & TeslaFlags.AUTO_TURN_SIGNALS
   ci = CarInterface(cp)
   decoder = ci.CS
   packet = stalk_frame(0, size=size)

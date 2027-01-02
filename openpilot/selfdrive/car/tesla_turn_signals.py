@@ -4,7 +4,6 @@ import math
 
 from opendbc.car.can_definitions import CanData
 from opendbc.car.tesla.values import CAR, TeslaFlags, TeslaSafetyFlags
-from openpilot.selfdrive.car.tesla_lane_signals import TeslaLaneSignals
 
 BODY = 0x3E9
 UI = 0x311
@@ -82,7 +81,6 @@ class TeslaTurnSignals:
     self.failed = False
     self.driver_idle_time = 0
     self.driver_press_time = 0
-    self.lane_assistance = TeslaLaneSignals()
 
   @classmethod
   def from_car_params(cls, CP, *, enabled: bool):
@@ -132,7 +130,6 @@ class TeslaTurnSignals:
       "awaiting_echo": s is not None and s.awaiting is not None,
       "manual": s.manual if s else False,
       "lamp_only": s.lamp_only if s else False,
-      "lane_observation": self.lane_assistance.reason,
       "on_seen": s.on_seen if s else False,
       "session_ms": (now - s.started) // 1_000_000 if s else None,
       "body_age_ms": (now - self.template_time) // 1_000_000 if self.template_time else None,

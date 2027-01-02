@@ -103,11 +103,8 @@ def test_tesla_switches_have_a_dedicated_browser_group(settings):
   tesla = next(group for group in driving["groups"] if group["id"] == "TESLA")
   expected = [
     "TeslaAllowStockAutosteer",
-    "TeslaAutoTurnSignals", "TeslaCanTrafficStop", "TeslaManualLaneSignals",
-    "TeslaModelDesireSignals", "TeslaModelPathSignals", "TeslaAutoSpeedLimit",
+    "TeslaAutoTurnSignals", "TeslaCanTrafficStop",
     "TeslaSpeedSync", "TeslaDashSpeed", "TeslaWheelHoldAction", "TeslaStalkHoldAction",
-    "TeslaWheelLeftTap", "TeslaWheelRightTap", "TeslaWheelLeftHold", "TeslaWheelRightHold",
-    "TeslaStalkHalfTap", "TeslaStalkFullTap", "TeslaBlindspotAlert", "TeslaBlindspotMuteStopped",
   ]
   assert tesla["count"] == len(expected)
   assert tesla["sections"][0]["items"] == expected
@@ -115,19 +112,14 @@ def test_tesla_switches_have_a_dedicated_browser_group(settings):
     for group in category["groups"]:
       if group["id"] != "TESLA":
         assert not set(expected).intersection(name for section in group["sections"] for name in section["items"])
-  wheel = by_name["TeslaAutoSpeedLimit"]
-  assert (wheel["control"], wheel["default"], wheel["min"], wheel["max"]) == ("toggle", 0, 0, 1)
   params_keys = PARAMS_KEYS_PATH.read_text(encoding="utf-8")
-  assert '{"TeslaAutoSpeedLimit", {PERSISTENT, BOOL, "0"}}' in params_keys
-  assert by_name["TeslaSpeedSync"]["related"] == ["TeslaAutoSpeedLimit", "TeslaDashSpeed"]
-  assert by_name["TeslaBlindspotAlert"]["related"] == ["TeslaBlindspotMuteStopped"]
-  assert by_name["TeslaWheelHoldAction"]["related"] == ["TeslaWheelLeftHold", "TeslaWheelRightHold"]
-  for key in [*expected[6:], "JetlinkTransport"]:
+  assert by_name["TeslaSpeedSync"]["related"] == ["TeslaDashSpeed"]
+  for key in [*expected[3:], "JetlinkTransport"]:
     entry = by_name[key]
     for locale, description in (("ko", "descr"), ("en", "edescr"), ("zh", "cdescr")):
       if entry["control"] == "select":
         assert entry[description].splitlines()[1:] == [f"{i}: {choice}" for i, choice in enumerate(entry["options"][locale])]
-  for key in expected[6:]:
+  for key in expected[3:]:
     kind = "BOOL" if by_name[key]["control"] == "toggle" else "INT"
     assert by_name[key]["default"] == 0
     assert f'{{"{key}", {{PERSISTENT, {kind}, "0"}}}}' in params_keys

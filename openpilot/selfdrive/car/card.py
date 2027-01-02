@@ -25,10 +25,9 @@ from openpilot.selfdrive.car.cruise import VCruiseCarrot
 from openpilot.selfdrive.car.car_specific import MockCarState
 from openpilot.selfdrive.car.openpilot_toggle import CruiseMainOpenpilotToggle
 from openpilot.selfdrive.car.tesla_turn_signals import TeslaTurnSignals
-from opendbc.car.tesla.tesla_controls import STALK_KEYS, WHEEL_KEYS, TeslaControls
+from opendbc.car.tesla.tesla_controls import TeslaControls
 from opendbc.car.tesla.values import TeslaFlags
 from openpilot.selfdrive.car.voice_indicator import NativeVoiceIndicator, native_indicator
-from openpilot.selfdrive.car.tesla_lane_signals import TeslaLaneSignals
 from openpilot.selfdrive.car.hyundai_kick import KickOutput
 from openpilot.selfdrive.controls.lib.lateral_readiness import LateralStartupGate
 from openpilot.selfdrive.controls.lib.desire_lib.tesla_turn import turn_signal_context
@@ -161,10 +160,6 @@ class Car:
       safety_config.safetyModel = structs.CarParams.SafetyModel.noOutput
       self.CP.safetyConfigs = [safety_config]
     self.tesla_signals = TeslaTurnSignals.from_car_params(self.CP, enabled=self.params.get_bool("TeslaAutoTurnSignals"))
-    if self.CP.brand == "tesla":
-      self.tesla_signals.lane_assistance = TeslaLaneSignals(
-        manual=self.params.get_bool("TeslaManualLaneSignals"),
-        desire=self.params.get_bool("TeslaModelDesireSignals"), path=self.params.get_bool("TeslaModelPathSignals"))
     self.tesla_signal_status = None if self.CP.brand == "tesla" else self.tesla_signals.status
     self.tesla_signal_log_ns = 0
     stock_signal = native_indicator(self.CP)
@@ -211,9 +206,8 @@ class Car:
         and self.CP.carFingerprint in ("TESLA_MODEL_3", "TESLA_MODEL_Y")):
       self.v_cruise_helper.tesla_sync = getattr(self.CI.CC, "speed_sync", None)
       wheel, stalk = self.params.get_int("TeslaWheelHoldAction"), self.params.get_int("TeslaStalkHoldAction")
-      assignments = tuple(self.params.get_int(key) for key in WHEEL_KEYS + STALK_KEYS)
-      if wheel or stalk or any(assignments):
-        self.tesla_controls = TeslaControls(wheel, stalk, assignments)
+      if wheel or stalk:
+        self.tesla_controls = TeslaControls(wheel, stalk)
         self.tesla_lane_event = 0
     if self.CP.brand == "tesla" and self.params.get_bool("TeslaSpeedSync"):
       vehicle_can = bool(self.CP.flags & TeslaFlags.HAS_VEHICLE_BUS)
@@ -528,13 +522,8 @@ class Car:
         turn_hold_allowed = False
         if lateral_ready and not impact_reboot and not CC.latActive:
           turn_hold_allowed, _ = turn_signal_context(self.sm, CS, time.monotonic(), signal_now, self.params.get_bool("AlwaysLateral"))
-        lamp_intent = self.tesla_signals.lane_assistance.update(
-          CS, CC, self.sm['modelV2'], self.xiaoge_vision_result, time.monotonic_ns(),
-          allowed=fresh and lateral_ready and not impact_reboot and not CS.cruiseCancelState,
-          busy=bool(self.sm['modelV2'].meta.autoTurnSignalDirection.raw) or
-               (self.tesla_signals.session is not None and not self.tesla_signals.session.lamp_only))
         can_sends.extend(self.tesla_signals.update(CS, CC, self.sm['modelV2'].meta, fresh, signal_now,
-                                                 turn_hold_allowed=turn_hold_allowed, lamp_intent=lamp_intent))
+                                                 turn_hold_allowed=turn_hold_allowed))
       apply_done_ns = time.monotonic_ns()
       self.apply_timing.mark('apply_signals')
       self.pm.send('sendcan', can_list_to_can_capnp(can_sends, msgtype='sendcan', valid=CS.canValid))

@@ -109,22 +109,10 @@
                 "TeslaAllowStockAutosteer",
                 "TeslaAutoTurnSignals",
                 "TeslaCanTrafficStop",
-                "TeslaManualLaneSignals",
-                "TeslaModelDesireSignals",
-                "TeslaModelPathSignals",
-                "TeslaAutoSpeedLimit",
                 "TeslaSpeedSync",
                 "TeslaDashSpeed",
                 "TeslaWheelHoldAction",
-                "TeslaStalkHoldAction",
-                "TeslaWheelLeftTap",
-                "TeslaWheelRightTap",
-                "TeslaWheelLeftHold",
-                "TeslaWheelRightHold",
-                "TeslaStalkHalfTap",
-                "TeslaStalkFullTap",
-                "TeslaBlindspotAlert",
-                "TeslaBlindspotMuteStopped"
+                "TeslaStalkHoldAction"
               ]
             }
           ]
@@ -863,7 +851,10 @@
       "name": "LateralTorqueCustom",
       "title": "_LateralTorqueCustom(0)",
       "descr": "토크 계수와 마찰 보정값을 직접 설정함.",
-      "related": ["LateralTorqueAccelFactor", "LateralTorqueFriction"],
+      "related": [
+        "LateralTorqueAccelFactor",
+        "LateralTorqueFriction"
+      ],
       "egroup": "LAT_TQ",
       "etitle": "_LateralTorqueCustom(0)",
       "edescr": "Use custom torque and friction values.",
@@ -1120,7 +1111,9 @@
       "name": "CustomSteerDeltaUpLC",
       "title": "_CustomSteerDeltaUpLC(0)",
       "descr": "차선변경 중 핸들을 감는 속도에만 적용함.",
-      "related": ["CustomSteerDeltaUp"],
+      "related": [
+        "CustomSteerDeltaUp"
+      ],
       "egroup": "LAT_TQ",
       "etitle": "_CustomSteerDeltaUpLC(0)",
       "edescr": "Steering turn-in rate during lane changes only.",
@@ -1137,7 +1130,9 @@
       "name": "CustomSteerDeltaDownLC",
       "title": "_CustomSteerDeltaDownLC(0)",
       "descr": "차선변경 중 핸들을 푸는 속도에만 적용함.",
-      "related": ["CustomSteerDeltaDown"],
+      "related": [
+        "CustomSteerDeltaDown"
+      ],
       "egroup": "LAT_TQ",
       "etitle": "_CustomSteerDeltaDownLC(0)",
       "edescr": "Steering return rate during lane changes only.",
@@ -1154,7 +1149,9 @@
       "name": "SteerActuatorDelay",
       "title": "SteerActuatorDelay(30)",
       "descr": "0: 자동 학습(LiveDelay)\n30: 0.30초\n높을수록 조향을 일찍 시작함.",
-      "related": ["CenterToFrontRatio"],
+      "related": [
+        "CenterToFrontRatio"
+      ],
       "egroup": "LAT",
       "etitle": "SteerActuatorDelay(30)",
       "edescr": "0: Learn automatically (LiveDelay)\n30: 0.30 s\nHigher values start steering earlier.",
@@ -1171,7 +1168,9 @@
       "name": "CenterToFrontRatio",
       "title": "무게중심 비율",
       "descr": "0: 차종 기본값\n31~69: 앞축에서 무게중심까지의 거리(휠베이스 대비 %)\n재시작 없이 서서히 적용함.",
-      "related": ["SteerActuatorDelay"],
+      "related": [
+        "SteerActuatorDelay"
+      ],
       "egroup": "LAT",
       "etitle": "Center of gravity ratio",
       "edescr": "0: Vehicle default\n31–69: Front axle to center of mass as a percentage of wheelbase\nApplies gradually without restarting.",
@@ -1301,7 +1300,9 @@
       "name": "ParallaxLaneAssist",
       "title": "Parallax 고속 차로 중앙 보정",
       "descr": "고속에서 Parallax 조향이 허용될 때 차선을 이용해 차로 중앙 쪽으로 조금 보정함. 끄면 보정만 서서히 사라지고 기존 조향은 유지됨. 약 1초마다 설정 확인.",
-      "related": ["CarrotCruiseMode"],
+      "related": [
+        "CarrotCruiseMode"
+      ],
       "egroup": "CRUISE",
       "etitle": "Parallax highway lane centering",
       "edescr": "Uses lane lines to help center the car at highway speed when Parallax steering is active. Switching off fades out the correction and keeps the underlying steering. Checked about once per second.",
@@ -1336,7 +1337,9 @@
       "name": "CarrotCruiseAtcDecel",
       "title": "당근크루즈감속도ATCx0.01(-1)",
       "descr": "ATC 작동 중 당근크루즈 감속도를 설정함.\n-1: 기존 값 유지",
-      "related": ["CarrotCruiseDecel"],
+      "related": [
+        "CarrotCruiseDecel"
+      ],
       "egroup": "CRUISE",
       "etitle": "CarrotCruiseDecelATCx0.01(-1)",
       "edescr": "Carrot Cruise deceleration during ATC.\n-1: Keep current value",
@@ -1353,7 +1356,9 @@
       "name": "CustomSR",
       "title": "CustomSteerRatiox0.1(0)",
       "descr": "0: 자동 학습값(LiveSteerRatio)\n그 외: 직접 지정한 조향비",
-      "related": ["SteerRatioRate"],
+      "related": [
+        "SteerRatioRate"
+      ],
       "egroup": "LAT",
       "etitle": "CustomSteerRatiox0.1(0)",
       "edescr": "0: Learned steering ratio\nOther values: Fixed ratio",
@@ -1370,7 +1375,9 @@
       "name": "SteerRatioRate",
       "title": "CustomSteerRatioRatex0.01(100)",
       "descr": "자동 학습한 조향비에 적용할 비율.\nCustomSR이 0일 때만 적용함.",
-      "related": ["CustomSR"],
+      "related": [
+        "CustomSR"
+      ],
       "egroup": "LAT",
       "etitle": "CustomSteerRatioRatex0.01(100)",
       "edescr": "Scale the learned steering ratio. Requires CustomSR = 0.",
@@ -1642,7 +1649,9 @@
       "name": "AutoCurveSpeedFactor",
       "title": "커브속도 조절비율(100%)",
       "descr": "높을수록 커브 목표속도가 낮아짐.",
-      "related": ["AutoCurveSpeedLowerLimit"],
+      "related": [
+        "AutoCurveSpeedLowerLimit"
+      ],
       "egroup": "DECEL",
       "etitle": "CurveSpeedFactor(100%)",
       "edescr": "Higher values lower the target speed on curves.",
@@ -1660,7 +1669,9 @@
       "name": "AutoTurnControl",
       "title": "ATC: AutoTurnControl(0)",
       "descr": "0: 사용 안 함\n1: 차선변경·턴\n2: 차선변경·턴 + 속도 제어\n3: 속도 제어만",
-      "related": ["AutoTurnControlRightLaneChange"],
+      "related": [
+        "AutoTurnControlRightLaneChange"
+      ],
       "egroup": "LATSET",
       "etitle": "ATC: AutoTurnControl",
       "edescr": "0: Off\n1: Lane changes and turns\n2: Lane changes, turns and speed control\n3: Speed control only",
@@ -1677,7 +1688,9 @@
       "name": "ManualLaneChangeIndicator",
       "title": "수동 차선변경 깜박이(시험)",
       "descr": "5km/h 이상에서 운전자 조향과 차선 접근을 감지해 깜박이만 켬.\n우측은 차선 밖 도로 가장자리까지 2.5m 이상 필요.\n좌측은 중앙선에서도 켜질 수 있음.",
-      "related": ["AutoBlinkerControl"],
+      "related": [
+        "AutoBlinkerControl"
+      ],
       "egroup": "LATSET",
       "etitle": "Manual lane-change indicator (trial)",
       "edescr": "Signal only when steering toward a lane line at 5 km/h or more.\nRight signals require at least 2.5 m from the right lane line to the road edge.\nLeft signals may activate at the centerline.",
@@ -1696,7 +1709,9 @@
       "name": "ManualTurnIndicator",
       "title": "수동 턴 자동깜박이(시험)",
       "descr": "5~60km/h에서 수동 회전을 감지해 깜박이를 켬.\nATC와 별도로 작동함. 주차장·커브에서 오점등 가능.",
-      "related": ["AutoBlinkerControl"],
+      "related": [
+        "AutoBlinkerControl"
+      ],
       "egroup": "LATSET",
       "etitle": "Manual turn indicator (trial)",
       "edescr": "Signal for manual turns at 5–60 km/h, independently of ATC.\nMay trigger on curves or in parking lots.",
@@ -1715,7 +1730,9 @@
       "name": "ModelDesireIndicator",
       "title": "모델 desire 자동깜박이(시험)",
       "descr": "자동 조향 중 모델이 예측한 방향으로 깜박이만 켬.\n턴은 10km/h, 차선변경은 30km/h 이상. 오점등 가능.",
-      "related": ["AutoBlinkerControl"],
+      "related": [
+        "AutoBlinkerControl"
+      ],
       "egroup": "LATSET",
       "etitle": "Model desire indicator (trial)",
       "edescr": "Signal predicted maneuvers during assisted steering.\nTurns from 10 km/h, lane changes from 30 km/h. False signals possible.",
@@ -1734,7 +1751,9 @@
       "name": "ModelPathIndicator",
       "title": "모델 경로 자동깜박이(시험)",
       "descr": "30km/h 이상에서 예측 경로가 차선을 넘고 조향 방향이 일치하면 깜박이만 켬.\n오점등 가능.",
-      "related": ["AutoBlinkerControl"],
+      "related": [
+        "AutoBlinkerControl"
+      ],
       "egroup": "LATSET",
       "etitle": "Model path indicator (trial)",
       "edescr": "Signal when the predicted path crosses a lane line in the steering direction at 30 km/h or more.\nSignals only. False activations possible.",
@@ -1753,7 +1772,10 @@
       "name": "AutoTurnControlRightLaneChange",
       "title": "우회전 전 자동 차선변경 거리(m)",
       "descr": "0m: 사용 안 함\nATC 1·2에서 우회전·우측 분기 전에 작동함.\n고속도로·자동차전용도로: 설정 거리\n그 외: 최대 500m\n30km/h 이상에서 안전 조건 충족 시 차선변경함.\n깜박이는 설정에 따라 작동함.",
-      "related": ["AutoBlinkerControl", "LaneChangeNeedTorque"],
+      "related": [
+        "AutoBlinkerControl",
+        "LaneChangeNeedTorque"
+      ],
       "egroup": "LATSET",
       "etitle": "Right lane-change distance before a turn (m)",
       "edescr": "0 m: Off\nATC 1 or 2, before a right turn or right fork.\nMotorways and expressways: Set distance\nOther or unknown roads: Up to 500 m\nLane changes require a start speed of at least 30 km/h and safety checks.\nSignals follow their own settings.",
@@ -1824,7 +1846,9 @@
       "name": "VehicleNaviRouteDrive",
       "title": "vNAVI 경로주행",
       "descr": "순정 내비 회전 안내를 ATC와 주변 경로에 사용함.\n외부 내비 우선. 목적지 없는 예상 경로는 제외함.",
-      "related": ["VehicleNaviAtcSeparateSettings"],
+      "related": [
+        "VehicleNaviAtcSeparateSettings"
+      ],
       "egroup": "Stock Navi (vNAVI)",
       "etitle": "vNAVI Route Driving",
       "edescr": "Use supported stock navigation turns for ATC and nearby routing.\nExternal navigation takes priority. Excludes predicted routes without a destination.",
@@ -1842,7 +1866,10 @@
       "name": "VehicleNaviAtcSeparateSettings",
       "title": "vNAVI 전용 ATC 설정 사용",
       "descr": "끔: 당근내비 ATC 설정 사용\n켬: 순정 내비 전용 ATC 설정 사용",
-      "related": ["VehicleNaviRouteDrive", "VehicleNaviAtcMode"],
+      "related": [
+        "VehicleNaviRouteDrive",
+        "VehicleNaviAtcMode"
+      ],
       "egroup": "Stock Navi (vNAVI)",
       "etitle": "Use vNAVI ATC settings",
       "edescr": "Off: Use Carrot navigation ATC settings\nOn: Use separate stock navigation ATC settings",
@@ -1860,7 +1887,9 @@
       "name": "VehicleNaviAtcMode",
       "title": "ATC 동작 모드",
       "descr": "0: 사용 안 함\n1: 차선변경·턴\n2: 차선변경·턴 + 속도 제어\n3: 속도 제어만",
-      "related": ["VehicleNaviAtcRightLaneChange"],
+      "related": [
+        "VehicleNaviAtcRightLaneChange"
+      ],
       "egroup": "Stock Navi (vNAVI)",
       "etitle": "ATC mode",
       "edescr": "0: Off\n1: Lane changes and turns\n2: Lane changes, turns and speed control\n3: Speed control only",
@@ -1894,7 +1923,9 @@
       "name": "VehicleNaviAtcHighwaySpeed",
       "title": "vNAVI ATC 고속도로·자동차전용도로 속도",
       "descr": "고속도로·자동차전용도로의 회전·분기 목표속도를 설정함.\n0: 기존 속도 설정 사용",
-      "related": ["VehicleNaviAtcTurnSpeed"],
+      "related": [
+        "VehicleNaviAtcTurnSpeed"
+      ],
       "egroup": "Stock Navi (vNAVI)",
       "etitle": "vNAVI ATC motorway/expressway speed",
       "edescr": "Turn and fork speed on motorways and expressways.\n0: Use regular turn speed",
@@ -1945,7 +1976,10 @@
       "name": "VehicleNaviAtcRightLaneChange",
       "title": "우회전 전 자동 차선변경 거리",
       "descr": "0m: 사용 안 함\nATC 1·2에서 우회전·우측 분기 전에 작동함.\n고속도로·자동차전용도로: 설정 거리\n그 외: 최대 500m\n30km/h 이상에서 안전 조건 충족 시 차선변경함.\n깜박이는 설정에 따라 작동함.",
-      "related": ["AutoBlinkerControl", "LaneChangeNeedTorque"],
+      "related": [
+        "AutoBlinkerControl",
+        "LaneChangeNeedTorque"
+      ],
       "egroup": "Stock Navi (vNAVI)",
       "etitle": "Automatic lane-change distance before right turns",
       "edescr": "0 m: Off\nATC 1 or 2, before a right turn or right fork.\nMotorways and expressways: Set distance\nOther or unknown roads: Up to 500 m\nLane changes require a start speed of at least 30 km/h and safety checks.\nSignals follow their own settings.",
@@ -1981,7 +2015,9 @@
       "name": "CruiseButtonMode",
       "title": "크루즈버튼작동모드(0)",
       "descr": "0: 일반\n1: 사용자 1\n2: 사용자 2\n3: 사용자 3(속도표 사용)",
-      "related": ["CruiseSpeed1"],
+      "related": [
+        "CruiseSpeed1"
+      ],
       "egroup": "BUTN",
       "etitle": "Cruise Button Mode(0)",
       "edescr": "0: Standard\n1: User 1\n2: User 2\n3: User 3 (speed table)",
@@ -2098,7 +2134,9 @@
       "name": "CruiseSpeedUnit",
       "title": "크루즈버튼속도단위 확장(10)",
       "descr": "사용자 모드와 액셀톡의 속도 조절 단위.",
-      "related": ["CruiseSpeedUnitBasic"],
+      "related": [
+        "CruiseSpeedUnitBasic"
+      ],
       "egroup": "BUTN",
       "etitle": "Cruise Speed Unit Extra(10)",
       "edescr": "Speed step for user modes and accelerator taps.",
@@ -2132,7 +2170,9 @@
       "name": "CruiseSpeedUnitBasic",
       "title": "크루즈버튼속도단위 기본(1)",
       "descr": "크루즈 버튼의 기본 속도 조절 단위.",
-      "related": ["CruiseSpeedUnit"],
+      "related": [
+        "CruiseSpeedUnit"
+      ],
       "egroup": "BUTN",
       "etitle": "Cruise Speed Unit Baic(10)",
       "edescr": "Basic cruise button speed step.",
@@ -2150,7 +2190,9 @@
       "name": "CruiseSpeed1",
       "title": "크루즈속도1(30)",
       "descr": "사용자 3 모드의 첫 번째 속도.\n0: 도로 제한속도 + 자동속도증가 보정값",
-      "related": ["CruiseButtonMode"],
+      "related": [
+        "CruiseButtonMode"
+      ],
       "egroup": "BUTN",
       "etitle": "Cruise Speed1(30)",
       "edescr": "First speed in User 3.\n0: Road limit plus automatic speed offset",
@@ -2252,7 +2294,9 @@
       "name": "AutoCruiseControl",
       "title": "오토크루즈제어(HKG only)",
       "descr": "0: 사용 안 함\n1: 오토크루즈 + 소프트홀드\n2·3: 소프트홀드 오류 차량용",
-      "related": ["SoftHoldOnCancel"],
+      "related": [
+        "SoftHoldOnCancel"
+      ],
       "egroup": "AUTOCRUISE",
       "etitle": "Auto Cruise control(HKG only)",
       "edescr": "0: Off\n1: Auto cruise with Soft Hold\n2–3: Vehicles with Soft Hold errors",
@@ -2382,24 +2426,6 @@
     },
     {
       "group": "시작",
-      "name": "TeslaAutoSpeedLimit",
-      "title": "Tesla 자동 속도 휠",
-      "descr": "차량 제한속도에 맞춰 크루즈 설정속도를 한 단계씩 조절함.\n수동 휠 조작 시 중지함. 추가 CAN·알파 종제어 필요.\n전체 재시작 필요. 실차 미검증.",
-      "egroup": "START",
-      "etitle": "Tesla Automatic Speed Wheel",
-      "edescr": "Adjust cruise one step at a time to the vehicle speed limit. Manual wheel input pauses adjustment.\nRequires extra CAN and alpha longitudinal control. Full restart required. Unverified on vehicle.",
-      "cgroup": "启动设置",
-      "ctitle": "特斯拉自动滚轮调速",
-      "cdescr": "按车辆限速逐档调整巡航车速。手动滚轮操作时暂停。\n需额外 CAN 和试验版纵向控制。需完全重启。未经实车验证。",
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "unit": 1,
-      "control": "toggle",
-      "risk": "high"
-    },
-    {
-      "group": "시작",
       "name": "TeslaSpeedSync",
       "title": "Tesla 크루즈 속도 동기화",
       "descr": "링 RES/SET으로 순정 설정속도 조절. 짧게 1단위, 길게 다음 5단위 요청. 수동 입력 우선. DAS 자동 휠과 자체·음성 속도 설정을 대체함.\nModel 3/Y 차량 CAN, alpha 종제어, 재시작 필요.",
@@ -2409,7 +2435,9 @@
       "cgroup": "启动设置",
       "ctitle": "特斯拉巡航车速双向同步",
       "cdescr": "Model 3/Y 需车身 CAN 和 alpha 纵向控制。巡航中指环 RES/SET 短按调一格、长按请求下一个 5 的整数档。以原车反馈为准，手拨优先，取代 DAS 自动滚轮及软件、语音设速。需重启。",
-      "related": ["TeslaAutoSpeedLimit", "TeslaDashSpeed"],
+      "related": [
+        "TeslaDashSpeed"
+      ],
       "min": 0,
       "max": 1,
       "default": 0,
@@ -2428,7 +2456,9 @@
       "cgroup": "启动设置",
       "ctitle": "特斯拉表显车速误差补偿",
       "cdescr": "开启 alpha 纵向控制时分段学习匀速表显偏差，仅下调未受其他限速约束的巡航目标。需重启。",
-      "related": ["TeslaSpeedSync"],
+      "related": [
+        "TeslaSpeedSync"
+      ],
       "min": 0,
       "max": 1,
       "default": 0,
@@ -2447,7 +2477,6 @@
       "cgroup": "启动设置",
       "ctitle": "特斯拉右滚轮左右长拨",
       "cdescr": "右滚轮左右长拨 0.6 秒。需车身 CAN，重启生效。\n0: 关闭\n1: 左右自动变道\n2: 切换跟车时距",
-      "related": ["TeslaWheelLeftHold", "TeslaWheelRightHold"],
       "min": 0,
       "max": 2,
       "default": 0,
@@ -2473,287 +2502,6 @@
     },
     {
       "group": "시작",
-      "name": "TeslaWheelLeftTap",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 우측 휠 왼쪽 짧게 밀기",
-      "descr": "0.6초 미만으로 밀고 놓으면 실행. 차량 CAN 및 재시작 필요. 순정 동작 유지.\n0: 끔\n1: 해당 방향 차로변경 요청\n2: 차간거리 전환\n3: 당근 크루즈",
-      "etitle": "Tesla Wheel Left Tap",
-      "edescr": "Release before 0.6 s to trigger. Vehicle CAN and restart required. Stock actions remain.\n0: Off\n1: Request lane change in this direction\n2: Cycle gap\n3: CarrotCruise",
-      "ctitle": "特斯拉右滚轮向左短拨",
-      "cdescr": "不足 0.6 秒松开触发。需车身 CAN，重启生效，不屏蔽原车功能。\n0: 关闭\n1: 请求同向变道\n2: 切换跟车间距\n3: CarrotCruise",
-      "related": ["TeslaWheelLeftHold"],
-      "min": 0,
-      "max": 3,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "끔",
-          "해당 방향 차로변경 요청",
-          "차간거리 전환",
-          "당근 크루즈"
-        ],
-        "en": [
-          "Off",
-          "Request lane change in this direction",
-          "Cycle gap",
-          "CarrotCruise"
-        ],
-        "zh": [
-          "关闭",
-          "请求同向变道",
-          "切换跟车间距",
-          "CarrotCruise"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaWheelRightTap",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 우측 휠 오른쪽 짧게 밀기",
-      "descr": "0.6초 미만으로 밀고 놓으면 실행. 차량 CAN 및 재시작 필요. 순정 동작 유지.\n0: 끔\n1: 해당 방향 차로변경 요청\n2: 차간거리 전환\n3: 당근 크루즈",
-      "etitle": "Tesla Wheel Right Tap",
-      "edescr": "Release before 0.6 s to trigger. Vehicle CAN and restart required. Stock actions remain.\n0: Off\n1: Request lane change in this direction\n2: Cycle gap\n3: CarrotCruise",
-      "ctitle": "特斯拉右滚轮向右短拨",
-      "cdescr": "不足 0.6 秒松开触发。需车身 CAN，重启生效，不屏蔽原车功能。\n0: 关闭\n1: 请求同向变道\n2: 切换跟车间距\n3: CarrotCruise",
-      "related": ["TeslaWheelRightHold"],
-      "min": 0,
-      "max": 3,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "끔",
-          "해당 방향 차로변경 요청",
-          "차간거리 전환",
-          "당근 크루즈"
-        ],
-        "en": [
-          "Off",
-          "Request lane change in this direction",
-          "Cycle gap",
-          "CarrotCruise"
-        ],
-        "zh": [
-          "关闭",
-          "请求同向变道",
-          "切换跟车间距",
-          "CarrotCruise"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaWheelLeftHold",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 우측 휠 왼쪽 길게 밀기",
-      "descr": "0.6초 유지 시 공통 설정 대체 가능. 차량 CAN 및 재시작 필요. 순정 동작 유지.\n0: 공통 길게 밀기 설정 사용\n1: 끔\n2: 해당 방향 차로변경 요청\n3: 차간거리 전환\n4: 당근 크루즈",
-      "etitle": "Tesla Wheel Left Hold",
-      "edescr": "Override the shared action after 0.6 s. Vehicle CAN and restart required. Stock actions remain.\n0: Use shared wheel hold setting\n1: Off\n2: Request lane change in this direction\n3: Cycle gap\n4: CarrotCruise",
-      "ctitle": "特斯拉右滚轮向左长拨",
-      "cdescr": "保持 0.6 秒，可覆盖左右共用长拨设置。需车身 CAN，重启生效，不屏蔽原车功能。\n0: 沿用左右长拨设置\n1: 关闭\n2: 请求同向变道\n3: 切换跟车间距\n4: CarrotCruise",
-      "related": ["TeslaWheelHoldAction", "TeslaWheelLeftTap"],
-      "min": 0,
-      "max": 4,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "공통 길게 밀기 설정 사용",
-          "끔",
-          "해당 방향 차로변경 요청",
-          "차간거리 전환",
-          "당근 크루즈"
-        ],
-        "en": [
-          "Use shared wheel hold setting",
-          "Off",
-          "Request lane change in this direction",
-          "Cycle gap",
-          "CarrotCruise"
-        ],
-        "zh": [
-          "沿用左右长拨设置",
-          "关闭",
-          "请求同向变道",
-          "切换跟车间距",
-          "CarrotCruise"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaWheelRightHold",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 우측 휠 오른쪽 길게 밀기",
-      "descr": "0.6초 유지 시 공통 설정 대체 가능. 차량 CAN 및 재시작 필요. 순정 동작 유지.\n0: 공통 길게 밀기 설정 사용\n1: 끔\n2: 해당 방향 차로변경 요청\n3: 차간거리 전환\n4: 당근 크루즈",
-      "etitle": "Tesla Wheel Right Hold",
-      "edescr": "Override the shared action after 0.6 s. Vehicle CAN and restart required. Stock actions remain.\n0: Use shared wheel hold setting\n1: Off\n2: Request lane change in this direction\n3: Cycle gap\n4: CarrotCruise",
-      "ctitle": "特斯拉右滚轮向右长拨",
-      "cdescr": "保持 0.6 秒，可覆盖左右共用长拨设置。需车身 CAN，重启生效，不屏蔽原车功能。\n0: 沿用左右长拨设置\n1: 关闭\n2: 请求同向变道\n3: 切换跟车间距\n4: CarrotCruise",
-      "related": ["TeslaWheelHoldAction", "TeslaWheelRightTap"],
-      "min": 0,
-      "max": 4,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "공통 길게 밀기 설정 사용",
-          "끔",
-          "해당 방향 차로변경 요청",
-          "차간거리 전환",
-          "당근 크루즈"
-        ],
-        "en": [
-          "Use shared wheel hold setting",
-          "Off",
-          "Request lane change in this direction",
-          "Cycle gap",
-          "CarrotCruise"
-        ],
-        "zh": [
-          "沿用左右长拨设置",
-          "关闭",
-          "请求同向变道",
-          "切换跟车间距",
-          "CarrotCruise"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaStalkHalfTap",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 우측 레버 아래 1단 짧게",
-      "descr": "크루즈 활성 0.5초 이후 아래로 0.6초 미만 조작. 차량 CAN 및 재시작 필요. 순정 동작 유지.\n0: 끔\n1: 차간거리 전환\n2: 당근 크루즈",
-      "etitle": "Tesla Stalk Half Tap",
-      "edescr": "Down for less than 0.6 s after 0.5 s of active cruise. Vehicle CAN and restart required. Stock actions remain.\n0: Off\n1: Cycle gap\n2: CarrotCruise",
-      "ctitle": "特斯拉右怀挡下拨一挡短按",
-      "cdescr": "巡航已开启至少 0.5 秒后下拨，不足 0.6 秒松开。需车身 CAN，重启生效，不屏蔽原车功能。\n0: 关闭\n1: 切换跟车间距\n2: CarrotCruise",
-      "related": ["TeslaStalkFullTap", "TeslaStalkHoldAction"],
-      "min": 0,
-      "max": 2,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "끔",
-          "차간거리 전환",
-          "당근 크루즈"
-        ],
-        "en": [
-          "Off",
-          "Cycle gap",
-          "CarrotCruise"
-        ],
-        "zh": [
-          "关闭",
-          "切换跟车间距",
-          "CarrotCruise"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaStalkFullTap",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 우측 레버 아래 2단 짧게",
-      "descr": "크루즈 활성 0.5초 이후 아래로 0.6초 미만 조작. 차량 CAN 및 재시작 필요. 순정 동작 유지.\n0: 끔\n1: 차간거리 전환\n2: 당근 크루즈",
-      "etitle": "Tesla Stalk Full Tap",
-      "edescr": "Down for less than 0.6 s after 0.5 s of active cruise. Vehicle CAN and restart required. Stock actions remain.\n0: Off\n1: Cycle gap\n2: CarrotCruise",
-      "ctitle": "特斯拉右怀挡下拨二挡短按",
-      "cdescr": "巡航已开启至少 0.5 秒后下拨，不足 0.6 秒松开。需车身 CAN，重启生效，不屏蔽原车功能。\n0: 关闭\n1: 切换跟车间距\n2: CarrotCruise",
-      "related": ["TeslaStalkHalfTap", "TeslaStalkHoldAction"],
-      "min": 0,
-      "max": 2,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "끔",
-          "차간거리 전환",
-          "당근 크루즈"
-        ],
-        "en": [
-          "Off",
-          "Cycle gap",
-          "CarrotCruise"
-        ],
-        "zh": [
-          "关闭",
-          "切换跟车间距",
-          "CarrotCruise"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaBlindspotAlert",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 방향지시등 사각지대 알림",
-      "descr": "D에서 방향지시등과 같은 쪽에 차량 감지 시 표시와 알림음. 차로변경 제어와 별개. 재시작 필요.\n0: 끔\n1: 조향 보조 중\n2: 수동 운전 포함",
-      "etitle": "Tesla Signal Blind Spot Alert",
-      "edescr": "Visual and audible advisory in Drive when the indicated side is occupied. Does not change lane control. Restart required.\n0: Off\n1: Lateral active\n2: Include manual driving",
-      "ctitle": "特斯拉打灯同侧盲区提醒",
-      "cdescr": "D 挡单侧打灯且同侧盲区有车时显示并提示音，不改变变道控制。重启生效。\n0: 关闭\n1: 仅辅助转向时\n2: 包括手动驾驶",
-      "related": ["TeslaBlindspotMuteStopped"],
-      "min": 0,
-      "max": 2,
-      "default": 0,
-      "unit": 1,
-      "control": "select",
-      "options": {
-        "ko": [
-          "끔",
-          "조향 보조 중",
-          "수동 운전 포함"
-        ],
-        "en": [
-          "Off",
-          "Lateral active",
-          "Include manual driving"
-        ],
-        "zh": [
-          "关闭",
-          "仅辅助转向时",
-          "包括手动驾驶"
-        ]
-      }
-    },
-    {
-      "group": "시작",
-      "name": "TeslaBlindspotMuteStopped",
-      "egroup": "START",
-      "cgroup": "启动设置",
-      "title": "Tesla 정차 중 사각지대 알림 끄기",
-      "descr": "정차 또는 0.5 m/s 미만에서 추가 알림만 끔. 기존 경고 유지. 재시작 필요.",
-      "etitle": "Tesla Mute Blind Spot Advisory at Rest",
-      "edescr": "Suppress only the extra advisory at standstill or below 0.5 m/s. Existing warnings remain. Restart required.",
-      "ctitle": "特斯拉停车时静默盲区提醒",
-      "cdescr": "停车或低于 0.5 m/s 时仅关闭附加提示，保留原有警告。重启生效。",
-      "related": ["TeslaBlindspotAlert"],
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "unit": 1,
-      "control": "toggle"
-    },
-    {
-      "group": "시작",
       "name": "TeslaStalkHoldAction",
       "title": "Tesla 기어 레버 아래로 길게 당김",
       "descr": "우측 레버 아래 1단을 0.6초 유지하면 실행. 실험 모드는 사전 확인과 OP 종제어 필요. 순정 동작 유지. 차량 CAN 및 재시작 필요.\n0: 사용 안 함\n1: 상시 조향 전환\n2: 실험 모드 전환\n3: 당근 크루즈 활성화",
@@ -2763,7 +2511,6 @@
       "cgroup": "启动设置",
       "ctitle": "特斯拉右怀挡下拨长按",
       "cdescr": "右怀挡下拨一档保持 0.6 秒。实验模式需事先确认并开启 OP 纵向控制。保留原车功能。需车身 CAN，重启生效。\n0: 关闭\n1: 切换常驻横向\n2: 切换实验模式\n3: 开启胡萝卜定速",
-      "related": ["TeslaStalkHalfTap", "TeslaStalkFullTap"],
       "min": 0,
       "max": 3,
       "default": 0,
@@ -2809,64 +2556,13 @@
     },
     {
       "group": "시작",
-      "name": "TeslaManualLaneSignals",
-      "title": "Tesla 수동 차로변경 램프",
-      "descr": "30km/h 이상에서 수동 차선변경을 감지해 깜박이만 켬.\n차선 색상·진행 방향은 구분 못 함. 재부팅 필요. 폐쇄 시험장 전용.",
-      "related": ["TeslaAutoTurnSignals", "ShareData"],
-      "egroup": "START",
-      "etitle": "Tesla Manual Lane Lamps",
-      "edescr": "Signal manual lane changes from 30 km/h. No steering request.\nCannot identify line color or traffic direction. Reboot required. Closed-course testing only.",
-      "cgroup": "启动设置",
-      "ctitle": "特斯拉手动变道灯",
-      "cdescr": "车速达到 30 km/h 时，手动变道仅亮灯。\n无法判断车道线颜色或行驶方向。需重启。仅限封闭场地测试。",
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "unit": 1,
-      "risk": "high"
-    },
-    {
-      "group": "시작",
-      "name": "TeslaModelDesireSignals",
-      "title": "Tesla 모델 의도 램프",
-      "descr": "자동 조향 중 모델의 차선변경 예측에 따라 깜박이만 켬.\n30km/h 이상. 오점등 가능. 재부팅 필요. 폐쇄 시험장 전용.",
-      "related": ["TeslaAutoTurnSignals", "ShareData"],
-      "egroup": "START",
-      "etitle": "Tesla Model Desire Lamps",
-      "edescr": "Signal predicted lane changes during assisted steering from 30 km/h.\nFalse signals possible. Reboot required. Closed-course testing only.",
-      "cgroup": "启动设置",
-      "ctitle": "特斯拉模型意图灯",
-      "cdescr": "辅助转向且车速达到 30 km/h 时，按变道预测仅亮灯。\n可能误亮。需重启。仅限封闭场地测试。",
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "unit": 1,
-      "risk": "high"
-    },
-    {
-      "group": "시작",
-      "name": "TeslaModelPathSignals",
-      "title": "Tesla 모델 경로 램프",
-      "descr": "자동 조향 중 예측 경로가 차선을 넘으면 깜박이만 켬.\n30km/h 이상. 오점등 가능. 재부팅 필요. 폐쇄 시험장 전용.",
-      "related": ["TeslaAutoTurnSignals", "ShareData"],
-      "egroup": "START",
-      "etitle": "Tesla Model Path Lamps",
-      "edescr": "Signal predicted lane crossings during assisted steering from 30 km/h.\nFalse signals possible. Reboot required. Closed-course testing only.",
-      "cgroup": "启动设置",
-      "ctitle": "特斯拉模型路径灯",
-      "cdescr": "辅助转向且车速达到 30 km/h 时，按预测路径越线情况仅亮灯。\n可能误亮。需重启。仅限封闭场地测试。",
-      "min": 0,
-      "max": 1,
-      "default": 0,
-      "unit": 1,
-      "risk": "high"
-    },
-    {
-      "group": "시작",
       "name": "CanfdBlinkerKick",
       "title": "Panda/SPAS 깜박이 출력",
       "descr": "지원 차량에서 USB2CAN·BT2CAN 대신 Panda/SPAS로 깜박이를 제어함.\n켬: 다음 주행부터 적용\n끔: 즉시 중단\nPanda 펌웨어 업데이트·재시작 후 실제 점등 확인 필요.",
-      "related": ["AutoBlinkerControl", "CanfdBlinkerKickMode"],
+      "related": [
+        "AutoBlinkerControl",
+        "CanfdBlinkerKickMode"
+      ],
       "egroup": "START",
       "etitle": "Panda/SPAS Indicator Output",
       "edescr": "Use Panda/SPAS for signals in place of USB2CAN or BT2CAN on supported vehicles.\nOn: Next drive\nOff: Immediately\nUpdate Panda firmware, restart and verify the lamps.",
@@ -2885,7 +2581,9 @@
       "name": "CanfdBlinkerKickMode",
       "title": "Panda/SPAS 송신 방식",
       "descr": "0: 주차 ECU 응답과 순정 송신 중단을 확인한 뒤 송신함.\n1: 응답이 없으면 순정 신호 직후에 송신함(피기백).",
-      "related": ["CanfdBlinkerKick"],
+      "related": [
+        "CanfdBlinkerKick"
+      ],
       "egroup": "START",
       "etitle": "Panda/SPAS Send Mode",
       "edescr": "0: Require parking ECU response and stock transmission stop\n1: If no response, send just after the stock signal (piggyback)",
@@ -2949,7 +2647,9 @@
       "name": "CcncClusterDisplay",
       "title": "CCNC 계기판 순정형 표시",
       "descr": "지원 차량의 CCNC 계기판에 차선·조향 상태·앞차 간격·경고를 순정 방식으로 표시함.\n표시 항목은 차종에 따라 다름.",
-      "related": ["CcncTrafficBackground"],
+      "related": [
+        "CcncTrafficBackground"
+      ],
       "egroup": "START",
       "etitle": "CCNC cluster stock-style display",
       "edescr": "Show lane lines, steering status, following gap and alerts in the stock CCNC style.\nAvailable items vary by vehicle.",
@@ -2967,7 +2667,9 @@
       "name": "CcncTrafficBackground",
       "title": "CCNC 계기판 신호등 배경",
       "descr": "신호등에 따라 CCNC 계기판 배경을 바꿈.\n빨강: 감지 중\n초록: 전환 후 2초",
-      "related": ["CcncClusterDisplay"],
+      "related": [
+        "CcncClusterDisplay"
+      ],
       "egroup": "START",
       "etitle": "CCNC cluster traffic-light background",
       "edescr": "Match the CCNC background to the traffic light.\nRed: While detected\nGreen: 2 seconds after the change",
@@ -3068,7 +2770,9 @@
       "name": "DriverMonitoringEnabled",
       "title": "운전자 감시 사용 (예외 설정)",
       "descr": "DM 카메라가 없거나 고장 난 경우에만 끄는 예외 설정.\n끄면 운전자 감시·경고·강제 감속·재사용 제한이 해제됨.\n안전 위험과 지역 법규 위반 가능성 확인 필요.",
-      "related": ["DriverMonitoringMode"],
+      "related": [
+        "DriverMonitoringMode"
+      ],
       "egroup": "START",
       "etitle": "Enable Driver Monitoring (Exception)",
       "edescr": "Disable only for a missing or broken DM camera.\nDisables driver monitoring, warnings, forced slowing and lockouts.\nCheck safety requirements and local laws first.",
@@ -3088,7 +2792,9 @@
       "name": "DriverMonitoringMode",
       "title": "운전자 감시 모드",
       "descr": "0: 기본 감시\n1: 실험 모드(졸음·휴대전화 등 경고가 늦어질 수 있음)\n법규 위반 가능성이 있어 실험 모드는 통제된 시험 환경에서만 사용함.",
-      "related": ["DriverMonitoringEnabled"],
+      "related": [
+        "DriverMonitoringEnabled"
+      ],
       "egroup": "START",
       "etitle": "Driver Monitoring Mode",
       "edescr": "0: Standard monitoring\n1: Experimental (may delay drowsiness and phone alerts)\nMode 1 may violate local laws. Controlled testing only.",
@@ -3498,7 +3204,9 @@
       "name": "UseLaneLineSpeed",
       "title": "레인모드: 속도(0)",
       "descr": "설정속도 이상에서 레인 모드를 사용함.\n모델의 예측 속도가 크게 떨어지면 일시적으로 레인리스로 전환함.",
-      "related": ["UseLaneLineCurveSpeed"],
+      "related": [
+        "UseLaneLineCurveSpeed"
+      ],
       "egroup": "LANE",
       "etitle": "Laneline: Speed(0)",
       "edescr": "Use lane mode at or above this speed. Temporarily switch to laneless if predicted speed drops sharply.",
@@ -3516,7 +3224,9 @@
       "name": "UseLaneLineCurveSpeed",
       "title": "레인모드: 커브속도(0)",
       "descr": "커브 속도가 설정값 이하면 레인 모드를 해제함.",
-      "related": ["UseLaneLineSpeed"],
+      "related": [
+        "UseLaneLineSpeed"
+      ],
       "egroup": "LANE",
       "etitle": "Laneline: Curve Speed(0)",
       "edescr": "Disable lane mode at or below this curve speed.",
@@ -3567,7 +3277,9 @@
       "name": "AutoBlinkerControl",
       "title": "깜박이 자동제어",
       "descr": "0: 자동 제어 끔(BT 원터치 유지)\n1: 저속 BT 입력·ATC 회전 시 회전 완료까지 점등\n2: 1번 + ATC 차선변경 중 점등\n지원 장치 필요. 순정 레버 우선. CANCEL로 자동 요청 중단.",
-      "related": ["CanfdBlinkerKick"],
+      "related": [
+        "CanfdBlinkerKick"
+      ],
       "egroup": "LAT",
       "etitle": "Automatic turn signals",
       "edescr": "0: Off (Bluetooth one-touch still works)\n1: Hold low-speed Bluetooth and ATC signals through turns\n2: Mode 1 plus ATC lane changes\nRequires supported hardware. Stalk takes priority. CANCEL stops automatic requests.",
@@ -3652,7 +3364,9 @@
       "name": "ShareData",
       "title": "ONNX 차선·BSD 인식",
       "descr": "주행 준비 후 카메라로 차선 종류를 인식함.\n시각 BSD는 별도로 켬. 차량 자체 BSD는 유지함.",
-      "related": ["OnnxBsdEnabled"],
+      "related": [
+        "OnnxBsdEnabled"
+      ],
       "egroup": "LAT",
       "etitle": "ONNX Lane and BSD Detection",
       "edescr": "Classify lane lines with the camera once ready to drive.\nEnable visual BSD separately. Stock BSD stays active.",
@@ -3823,7 +3537,9 @@
       "name": "NaviLimitDisplay",
       "title": "계기판 AUTO 녹색 표시(0)",
       "descr": "순정 내비 제한속도에 맞춰 계기판 색상 변경.\n설정속도 일치 시 AUTO와 숫자 모두 녹색. 카메라 감속 시 AUTO만 녹색. 일치하는 동안은 점멸 없이 녹색 유지.\n순정 AUTO 표시를 지원하는 일반 CAN 카메라 SCC 롱컨(km/h) 전용. 재시작 필요.\n0: 끔\n1: 켬",
-      "related": ["HyundaiCameraSCC"],
+      "related": [
+        "HyundaiCameraSCC"
+      ],
       "egroup": "START",
       "etitle": "Cluster AUTO Green Display(0)",
       "edescr": "Use the stock navigation limit for cluster colors.\nAt a matching set speed, AUTO and the number turn green. During camera slowdown, only AUTO turns green. The matching green display does not blink.\nRequires compatible stock AUTO, classic CAN, camera SCC, openpilot longitudinal and km/h. Restart required.\n0: Off\n1: On",
@@ -3857,7 +3573,9 @@
       "name": "HyundaiCameraSCC",
       "title": "HYUNDAI: CAMERA SCC",
       "descr": "0: 끔\n1: 오픈파일럿 종제어\n2: 크루즈 상태 동기화\n3: 순정 크루즈(CAN-FD 종제어 배선)\n차량과 배선에 맞게 선택해야 함.",
-      "related": ["CanfdHDA2"],
+      "related": [
+        "CanfdHDA2"
+      ],
       "egroup": "START",
       "etitle": "HYUNDAI: CAMERA SCC(0)",
       "edescr": "0: Off\n1: Openpilot longitudinal control\n2: Sync cruise state\n3: Stock cruise with CAN-FD longitudinal harness\nMatch the vehicle and wiring.",
@@ -3963,7 +3681,9 @@
       "name": "CanfdHDA2",
       "title": "CANFD HDA2지원(0)",
       "descr": "0: HDA1\n1: HDA2\n차량과 배선에 맞게 선택한 뒤 재시작 필요.",
-      "related": ["HyundaiCameraSCC"],
+      "related": [
+        "HyundaiCameraSCC"
+      ],
       "egroup": "START",
       "etitle": "CANFD HDA2(0)",
       "edescr": "0: HDA1\n1: HDA2\nMatch the vehicle and harness. Restart required.",
@@ -4192,7 +3912,9 @@
       "name": "TFollowGap1",
       "title": "TF(1): 차량간격시간1x0.01s(110)",
       "descr": "갭 1단계의 기본 차간 시간. 50은 0.50초에 해당함.",
-      "related": ["SpeedTFFactor"],
+      "related": [
+        "SpeedTFFactor"
+      ],
       "egroup": "FDIST",
       "etitle": "TF(1): TimeFollow1x0.01s(110)",
       "edescr": "Base time gap for level 1. A value of 50 means 0.50 s.",
@@ -4209,7 +3931,9 @@
       "name": "TFollowGap2",
       "title": "TF(2): 차량간격시간2x0.01s(120)",
       "descr": "갭 2단계의 기본 차간 시간. 50은 0.50초에 해당함.",
-      "related": ["SpeedTFFactor"],
+      "related": [
+        "SpeedTFFactor"
+      ],
       "egroup": "FDIST",
       "etitle": "TF(2): TimeFollow2x0.01s(120)",
       "edescr": "Base time gap for level 2. A value of 50 means 0.50 s.",
@@ -4226,7 +3950,9 @@
       "name": "TFollowGap3",
       "title": "TF(3): 차량간격시간3x0.01s(140)",
       "descr": "갭 3단계의 기본 차간 시간. 50은 0.50초에 해당함.",
-      "related": ["SpeedTFFactor"],
+      "related": [
+        "SpeedTFFactor"
+      ],
       "egroup": "FDIST",
       "etitle": "TF(3): TimeFollow3x0.01s(140)",
       "edescr": "Base time gap for level 3. A value of 50 means 0.50 s.",
@@ -4243,7 +3969,9 @@
       "name": "TFollowGap4",
       "title": "TF(4): 차량간격시간4x0.01s(160)",
       "descr": "갭 4단계의 기본 차간 시간. 50은 0.50초에 해당함.",
-      "related": ["SpeedTFFactor"],
+      "related": [
+        "SpeedTFFactor"
+      ],
       "egroup": "FDIST",
       "etitle": "TF(4): TimeFollow4x0.01s(160)",
       "edescr": "Base time gap for level 4. A value of 50 means 0.50 s.",
@@ -4260,7 +3988,9 @@
       "name": "LeadAccelResponse",
       "title": "추종응답성 · 공통",
       "descr": "0: 추가 가속 없음\n1~5: 높을수록 앞차에 빠르게 반응함.\n에코는 최대 2, 안전·일반·고속은 선택값 유지함.",
-      "related": ["MyDrivingMode"],
+      "related": [
+        "MyDrivingMode"
+      ],
       "egroup": "FDIST",
       "etitle": "Following responsiveness · common",
       "edescr": "0: No acceleration boost\n1–5: Higher values follow more quickly\nEco caps response at 2. Safe, Normal and High keep the selected level.",
@@ -4304,7 +4034,9 @@
       "name": "LeadAccelResponseTF1",
       "title": "TF1 추종응답성",
       "descr": "-1: 공통값 사용\n0~5: 갭 1단계에만 적용. 높을수록 앞차에 빠르게 반응함.",
-      "related": ["LeadAccelResponse"],
+      "related": [
+        "LeadAccelResponse"
+      ],
       "egroup": "FDIST",
       "etitle": "TF1 following responsiveness",
       "edescr": "-1: Use shared response\n0–5: Override for gap 1. Higher values respond faster.",
@@ -4351,7 +4083,9 @@
       "name": "LeadAccelResponseTF2",
       "title": "TF2 추종응답성",
       "descr": "-1: 공통값 사용\n0~5: 갭 2단계에만 적용. 높을수록 앞차에 빠르게 반응함.",
-      "related": ["LeadAccelResponse"],
+      "related": [
+        "LeadAccelResponse"
+      ],
       "egroup": "FDIST",
       "etitle": "TF2 following responsiveness",
       "edescr": "-1: Use shared response\n0–5: Override for gap 2. Higher values respond faster.",
@@ -4398,7 +4132,9 @@
       "name": "LeadAccelResponseTF3",
       "title": "TF3 추종응답성",
       "descr": "-1: 공통값 사용\n0~5: 갭 3단계에만 적용. 높을수록 앞차에 빠르게 반응함.",
-      "related": ["LeadAccelResponse"],
+      "related": [
+        "LeadAccelResponse"
+      ],
       "egroup": "FDIST",
       "etitle": "TF3 following responsiveness",
       "edescr": "-1: Use shared response\n0–5: Override for gap 3. Higher values respond faster.",
@@ -4445,7 +4181,9 @@
       "name": "LeadAccelResponseTF4",
       "title": "TF4 추종응답성",
       "descr": "-1: 공통값 사용\n0~5: 갭 4단계에만 적용. 높을수록 앞차에 빠르게 반응함.",
-      "related": ["LeadAccelResponse"],
+      "related": [
+        "LeadAccelResponse"
+      ],
       "egroup": "FDIST",
       "etitle": "TF4 following responsiveness",
       "edescr": "-1: Use shared response\n0–5: Override for gap 4. Higher values respond faster.",
@@ -4613,7 +4351,9 @@
       "name": "AutoCurveSpeedLowerLimit",
       "title": "커브속도 최저속도(30)",
       "descr": "커브 감속 시 목표속도의 하한을 정함.",
-      "related": ["AutoCurveSpeedFactor"],
+      "related": [
+        "AutoCurveSpeedFactor"
+      ],
       "egroup": "FDIST",
       "etitle": "AutoCurveSpeed LowerLimit(30)",
       "edescr": "Minimum target speed for curves.",
@@ -4631,7 +4371,10 @@
       "name": "VehicleNaviCurveControl",
       "title": "차량 내비 커브 감속 제어",
       "descr": "외부 내비 미연결 시 순정 내비 정보로 고속도로·램프 커브에서 미리 감속함.\n현대·기아·제네시스 지원 차량 전용.",
-      "related": ["VehicleNaviCurveMppControl", "VehicleNaviRampCurveControl"],
+      "related": [
+        "VehicleNaviCurveMppControl",
+        "VehicleNaviRampCurveControl"
+      ],
       "egroup": "FDIST",
       "etitle": "Stock Navigation Curve Deceleration",
       "edescr": "Slow before highway and ramp curves using stock navigation when external navigation is disconnected.\nSupported Hyundai/Kia/Genesis vehicles only.",
@@ -4650,7 +4393,9 @@
       "name": "VehicleNaviCurveMppControl",
       "title": "목적지 없는 예상 경로(MPP) 커브 감속",
       "descr": "끔: 목적지 안내 경로에서만 감속함.\n켬: 목적지 없는 예상 경로에서도 감속함.",
-      "related": ["VehicleNaviCurveControl"],
+      "related": [
+        "VehicleNaviCurveControl"
+      ],
       "egroup": "FDIST",
       "etitle": "Allow Curve Control on Most Probable Path (MPP)",
       "edescr": "Off: Guided routes only\nOn: Include predicted routes without a destination",
@@ -4668,7 +4413,9 @@
       "name": "VehicleNaviRampCurveControl",
       "title": "진출 램프 사전 커브 감속(조건부)",
       "descr": "가까운 진출 방향과 깜박이 방향이 일치하면 램프 커브에서 미리 감속함.\n비상등은 제외함.",
-      "related": ["VehicleNaviCurveControl"],
+      "related": [
+        "VehicleNaviCurveControl"
+      ],
       "egroup": "FDIST",
       "etitle": "Conditional Exit Ramp Curve Pre-Deceleration",
       "edescr": "Slow for an exit ramp when the nearby exit and active turn signal match.\nExcludes hazard lights.",
@@ -4686,7 +4433,9 @@
       "name": "VehicleNaviCurveSpeedFactor",
       "title": "차량 내비 커브 목표속도 배율(100%)",
       "descr": "낮을수록 순정 내비 커브 목표속도가 낮아짐.\n커브 최저속도도 함께 적용함.",
-      "related": ["AutoCurveSpeedLowerLimit"],
+      "related": [
+        "AutoCurveSpeedLowerLimit"
+      ],
       "egroup": "FDIST",
       "etitle": "Stock Navi Curve Speed Factor (100%)",
       "edescr": "Lower values reduce the stock navigation curve target. The minimum curve speed still applies.",
@@ -4753,7 +4502,9 @@
       "name": "MyDrivingMode",
       "title": "드라이브모드:(3)",
       "descr": "1: 에코(가속 완화·차간 확대)\n2: 안전(차간을 더 넓히고 멀리서부터 천천히 감속)\n3: 일반(기본 가속·차간)\n4: 고속(가속 강화·신호등 자동 정지 끔)",
-      "related": ["MyDrivingModeAuto"],
+      "related": [
+        "MyDrivingModeAuto"
+      ],
       "egroup": "ACCEL",
       "etitle": "DrivingMode:Init(3)",
       "edescr": "1: Eco (gentler acceleration, longer gap)\n2: Safe (longer gap, earlier gentle braking)\n3: Normal (standard acceleration and gap)\n4: High speed (stronger acceleration, no automatic stops at lights)",
@@ -4770,7 +4521,9 @@
       "name": "MyDrivingModeAuto",
       "title": "드라이브모드: 자동",
       "descr": "0: 수동\n1: 일반 ↔ 안전\n2: 에코 ↔ 안전\n정지차에 접근하거나 서행이 이어지면 안전 모드로 전환함.",
-      "related": ["MyDrivingMode"],
+      "related": [
+        "MyDrivingMode"
+      ],
       "egroup": "ACCEL",
       "etitle": "DrivingMode: Auto",
       "edescr": "0: Manual\n1: Normal ↔ Safe\n2: Eco ↔ Safe\nSwitch to Safe near stopped traffic or during sustained slow driving.",
@@ -4787,7 +4540,9 @@
       "name": "LeadBrakeLights",
       "title": "앞차 브레이크등 관찰 (실험)",
       "descr": "신호보조 1·2에서 앞차 제동등 후보를 BRAKE?로 표시·기록함.\n실제 제동 여부는 미확인. 가감속에는 사용하지 않음.",
-      "related": ["SignalAssistMode"],
+      "related": [
+        "SignalAssistMode"
+      ],
       "egroup": "SPEED",
       "etitle": "Lead Brake Lamp Observation (Trial)",
       "edescr": "In Signal Assist 1 or 2, show and log possible brake lights as BRAKE?.\nDetection is uncertain and does not control speed.",
@@ -4821,7 +4576,10 @@
       "name": "ModelVSignalDecel",
       "title": "모델 속도 감속 보조 (시험)",
       "descr": "커브에서 적색 신호와 모델 감속 예측이 겹치면 최대 3초 감속 보조.\n폐쇄 코스 전용. openpilot 가감속 제어, 신호보조 2, 신호감지 켜기 필요.\n직접 끌 때까지 다음 주행에도 유지. 공도 진입 전 끄기.\n오감속 가능. 정지는 직접 제동 필요.",
-      "related": ["SignalAssistMode", "TrafficLightDetectMode"],
+      "related": [
+        "SignalAssistMode",
+        "TrafficLightDetectMode"
+      ],
       "egroup": "SPEED",
       "etitle": "Model Speed Deceleration Assist (Trial)",
       "edescr": "Helps slow for up to 3 seconds on bends when a red light and predicted slowing coincide.\nClosed courses only. Requires openpilot longitudinal control, Signal Assist 2 and traffic light detection.\nStays on across drives until switched off. Turn off before public roads.\nMay slow unnecessarily. Brake to stop.",
@@ -4891,7 +4649,9 @@
       "name": "AutoNaviSpeedCtrlMode",
       "title": "네비게이션감속모드(2)",
       "descr": "0: 감속 안 함\n1: 과속카메라\n2: 과속카메라 + 방지턱\n3: 과속카메라 + 방지턱 + 이동식 단속 구간\n순정 내비의 이동식 단속 구간에도 적용함.",
-      "related": ["VehicleNaviCanControl"],
+      "related": [
+        "VehicleNaviCanControl"
+      ],
       "egroup": "SPEED",
       "etitle": "NaviSpeedControlMode(2)",
       "edescr": "0: Off\n1: Speed cameras\n2: Speed cameras and bumps\n3: Cameras, bumps and mobile enforcement zones\nAlso controls mobile zones from stock navigation.",
@@ -4908,7 +4668,10 @@
       "name": "VehicleNaviCanControl",
       "title": "차량 내비 CAN 감속 적용 모드",
       "descr": "외부 내비 미연결 시 순정 내비의 실제 거리를 사용함.\n0: 사용 안 함\n1: 카메라·방지턱 항상 적용\n2: 카메라는 항상, 방지턱은 경로 일치 시 적용\n3: 둘 다 경로 일치 시에만 적용\n검증된 차량에서만 사용함.",
-      "related": ["VehicleSpeedCameraControlMode", "AutoNaviSpeedCtrlMode"],
+      "related": [
+        "VehicleSpeedCameraControlMode",
+        "AutoNaviSpeedCtrlMode"
+      ],
       "egroup": "SPEED",
       "etitle": "Vehicle Navigation CAN Deceleration Mode",
       "edescr": "Use stock navigation distances only when external navigation is disconnected.\n0: Off\n1: All cameras and bumps\n2: All cameras, bumps on the calculated route only\n3: Both on the calculated route only\nUse only on verified vehicles.",
@@ -5003,7 +4766,9 @@
       "name": "VehicleNaviDecelCancelMobileZone",
       "title": "감속 중지: 이동식 단속 구간",
       "descr": "이동식 단속 구간의 감속 중지를 허용함.\n내비 감속 모드 3에서만 적용함.",
-      "related": ["AutoNaviSpeedCtrlMode"],
+      "related": [
+        "AutoNaviSpeedCtrlMode"
+      ],
       "egroup": "SPEED",
       "etitle": "Deceleration Cancel: Mobile Zone",
       "edescr": "Allow cancellation in mobile enforcement zones. Requires navigation slowing mode 3.",
@@ -5064,7 +4829,9 @@
       "name": "VehicleNaviDecelCancelEarlyWarning",
       "title": "감속 중지: 경고 조기 시작 보정 [실험]",
       "descr": "일찍 시작한 단속 경고의 검색 범위를 최대 1.35배로 넓힘.\n다른 경고와 잘못 연결돼 실제 카메라에서 감속하지 않을 수 있음.",
-      "related": ["VehicleNaviDecelCancelMobileZone"],
+      "related": [
+        "VehicleNaviDecelCancelMobileZone"
+      ],
       "egroup": "SPEED",
       "etitle": "Deceleration Cancel: Early Warning Correction [Experimental]",
       "edescr": "Extend the matching range for early warnings up to 1.35×.\nA wrong match may skip slowing for a real camera.",
@@ -5085,7 +4852,9 @@
       "name": "VehicleNaviSectionAvgControl",
       "title": "차량 내비 구간단속 평균속도 제어",
       "descr": "외부 내비 미연결 시 구간 제한속도 × 안전계수로 목표 평균속도를 계산함.\n시간 여유가 있으면 크루즈 설정속도까지 허용함.",
-      "related": ["AutoNaviSpeedSafetyFactor"],
+      "related": [
+        "AutoNaviSpeedSafetyFactor"
+      ],
       "egroup": "SPEED",
       "etitle": "Stock Navigation Section Average-speed Control",
       "edescr": "With stock navigation only, target the section limit × safety factor.\nAllow up to cruise set speed when the average leaves time to spare.",
@@ -5104,7 +4873,9 @@
       "name": "VehicleSpeedCameraControlMode",
       "title": "차량 수신 과속카메라 감속(항상 적용)",
       "descr": "외부 내비 미연결 시 차량이 수신한 단속속도를 적용함.\n0: 사용 안 함\n1: 항상 감속\n2: 감속 시작 후 가속페달을 새로 밟으면 도달한 최고속도를 감속 하한으로 유지\n3: 가속페달을 밟는 동안만 감속 해제",
-      "related": ["VehicleSpeedCameraDistanceTime"],
+      "related": [
+        "VehicleSpeedCameraDistanceTime"
+      ],
       "egroup": "SPEED",
       "etitle": "Vehicle-received Speed Camera Deceleration(Always apply)",
       "edescr": "Apply vehicle camera limits only when external navigation is disconnected.\n0: Off\n1: Always apply\n2: After slowing starts, a new pedal press sets the peak speed reached as the minimum\n3: Suspend while pressing the accelerator",
@@ -5142,7 +4913,9 @@
       "name": "VehicleSpeedCameraDistanceTime",
       "title": "차량 과속카메라 가상거리 시간(6.0초)",
       "descr": "순정 내비의 카메라 거리가 없을 때 가상거리를 계산함.\n가상거리(m) = 단속속도(km/h) × 설정 시간(초)\n60: 6초",
-      "related": ["VehicleSpeedCameraControlMode"],
+      "related": [
+        "VehicleSpeedCameraControlMode"
+      ],
       "egroup": "SPEED",
       "etitle": "Vehicle Speed Camera Virtual Distance Time (6.0 s)",
       "edescr": "Estimate missing stock camera distance in meters as limit (km/h) × time (s).\n60: 6 s",
@@ -5179,7 +4952,9 @@
       "name": "AutoNaviSpeedBumpTime",
       "title": "사고방지턱 감속완료시간시점(1s)",
       "descr": "방지턱에 도달하기 몇 초 전까지 감속을 마칠지 정함.",
-      "related": ["AutoNaviSpeedBumpSpeed"],
+      "related": [
+        "AutoNaviSpeedBumpSpeed"
+      ],
       "egroup": "SPEED",
       "etitle": "SpeedBumpEndingPoint(1s)",
       "edescr": "Seconds before reaching a speed bump to finish slowing.",
@@ -5197,7 +4972,9 @@
       "name": "AutoNaviSpeedBumpSpeed",
       "title": "과속방지턱 속도(35Km/h)",
       "descr": "방지턱을 통과할 때의 목표속도를 설정함.",
-      "related": ["AutoNaviSpeedBumpTime"],
+      "related": [
+        "AutoNaviSpeedBumpTime"
+      ],
       "egroup": "SPEED",
       "etitle": "SpeedBumpSpeed(35km/h)",
       "edescr": "Target speed over a speed bump.",
@@ -5265,7 +5042,9 @@
       "name": "TurnSpeedControlMode",
       "title": "턴속도제어방법",
       "descr": "0: 속도 제어 끔\n1: 비전\n2: 비전 + 경로(TBT)\n3: 항상 경로 사용",
-      "related": ["MapTurnSpeedFactor"],
+      "related": [
+        "MapTurnSpeedFactor"
+      ],
       "egroup": "SPEED",
       "etitle": "TurnSpeedControlMode",
       "edescr": "0: Off\n1: Vision\n2: Vision and route (TBT)\n3: Always use route",
@@ -5282,7 +5061,9 @@
       "name": "MapTurnSpeedFactor",
       "title": "경로턴속도반영비율(100%)",
       "descr": "낮을수록 내비 경로의 회전 목표속도가 낮아짐.\n가속페달을 놓으면 감속을 다시 적용함.",
-      "related": ["TurnSpeedControlMode"],
+      "related": [
+        "TurnSpeedControlMode"
+      ],
       "egroup": "SPEED",
       "etitle": "MapTurnSpeedFactor",
       "edescr": "Lower values reduce target speed for route turns.\nSlowing resumes when the accelerator is released.",
@@ -5396,7 +5177,9 @@
       "name": "ShowModelView",
       "title": "주행화면 구성(C4)",
       "descr": "카메라와 차선·경로를 숨겨도 속도와 경고는 표시함.\n외부 HUD 연결 시 본체 카메라 설정을 우선함.",
-      "related": ["ShowCameraWithCluster"],
+      "related": [
+        "ShowCameraWithCluster"
+      ],
       "egroup": "DISPLAY",
       "etitle": "Driving Screen Layout(C4)",
       "edescr": "Speed and alerts stay visible even with the camera and path hidden.\nWith an external HUD, its on-device camera setting takes priority.",
@@ -5450,7 +5233,9 @@
       "name": "ClusterHud",
       "title": "외부 HUD 활성화(0)",
       "descr": "0: 끔\n1: TURZX 9.2인치\n본체 USB에만 적용함. Jetson USB 연결 시 자동 실행함.",
-      "related": ["ClusterHudDebug"],
+      "related": [
+        "ClusterHudDebug"
+      ],
       "egroup": "CLUSTER HUD",
       "etitle": "External HUD Display(0)",
       "edescr": "0: Off\n1: TURZX 9.2-inch\nApplies to device USB only. Jetson USB starts automatically.",

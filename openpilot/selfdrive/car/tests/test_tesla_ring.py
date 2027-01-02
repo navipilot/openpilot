@@ -43,14 +43,14 @@ def test_wheel_release_through_card_and_cruise(full_helper, interruption):  # no
   sm = SubMaster(cs)
   sm.alive["carControl"] = sm.valid["carControl"] = True
   card = SimpleNamespace(sm=sm, v_cruise_helper=helper, tesla_lane_event=0,
-                         tesla_controls=TeslaControls(0, 0, (2, 0, 0, 0, 0, 0)))
-  for i, position in enumerate([85, 86, 85]):
+                         tesla_controls=TeslaControls(2, 0))
+  for i, position in enumerate([85] + [86] * 8 + [85]):
     stamp = 10_000_000_000 + i * 100_000_000
-    sm.logMonoTime = {"carControl": stamp - (300_000_000 if interruption == "stale" and i == 1 else 0)}
-    cs.gearShifter = "park" if interruption == "park" and i == 1 else "drive"
+    sm.logMonoTime = {"carControl": stamp - (300_000_000 if interruption == "stale" and i == 4 else 0)}
+    cs.gearShifter = "park" if interruption == "park" and i == 4 else "drive"
     sm["carControl"].enabled = interruption != "disabled"
     frames = [(0x3C2, bytes((41, position)) + bytes(6), 1)]
     namespace["_tesla_gesture"](card, cs, [(stamp, frames)], stamp)
-  step(helper, cs, sm)
+    step(helper, cs, sm)
   assert ("LongitudinalPersonality" in helper.params.values) == (interruption is None)
   assert helper.tesla_action is None

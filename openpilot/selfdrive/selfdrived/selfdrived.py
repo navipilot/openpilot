@@ -153,8 +153,8 @@ class SelfdriveD:
     self.cutin_audio_tracker = CutinAlertTracker()
     self.radar_only_warning = RadarOnlyWarning(front_radar_distance_delay_s(self.CP))
     self.car_state_time_s = 0.0
-    self.tesla_blindspot = self.params.get_int("TeslaBlindspotAlert") if self.CP.brand == "tesla" else 0
-    self.tesla_mute_stopped = self.tesla_blindspot and self.params.get_bool("TeslaBlindspotMuteStopped")
+    self.tesla_blindspot = 2 if self.CP.brand == "tesla" else 0
+    self.tesla_mute_stopped = bool(self.tesla_blindspot)
     self.car_state_valid = False
     self.dm_uncertain_alerted = False
     self.dm_disabled_prev = False

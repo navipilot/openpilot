@@ -91,9 +91,6 @@ class CarInterface(CarInterfaceBase):
           fingerprint[CANBUS.vehicle].get(0x3C2) == 8 and Params().get_bool("TeslaSpeedSync")):
         ret.flags |= TeslaFlags.SPEED_SYNC.value
         ret.safetyConfigs[0].safetyParam |= TeslaSafetyFlags.SPEED_SYNC.value
-      elif has_vehicle_bus and Params().get_bool("TeslaAutoSpeedLimit"):
-        ret.flags |= TeslaFlags.AUTO_SPEED_LIMIT.value
-        ret.safetyConfigs[0].safetyParam |= TeslaSafetyFlags.AUTO_SPEED_LIMIT.value
 
       ret.vEgoStopping = 0.1
       ret.vEgoStarting = 0.1

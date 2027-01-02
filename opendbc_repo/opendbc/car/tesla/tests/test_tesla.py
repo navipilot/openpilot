@@ -378,26 +378,6 @@ class TestTeslaFingerprint(unittest.TestCase):
     CP = CarInterface.get_params(CAR.TESLA_MODEL_3, fingerprint, [], False, False, False)
     assert CP.radarUnavailable  # No radar signal -> unavailable
 
-  def test_auto_speed_limit_requires_longitudinal_and_vehicle_bus(self):
-    fingerprint = gen_empty_fingerprint()
-    fingerprint[CANBUS.vehicle][0x3DF] = 8
-
-    with patch("opendbc.car.tesla.interface.Params") as store:
-      store.return_value.get_bool.side_effect = lambda key: key == "TeslaAutoSpeedLimit"
-      CP = CarInterface.get_params(CAR.TESLA_MODEL_3, fingerprint, [], True, False, False)
-    assert CP.flags & TeslaFlags.HAS_VEHICLE_BUS
-    assert CP.flags & TeslaFlags.AUTO_SPEED_LIMIT
-    assert CP.safetyConfigs[0].safetyParam & TeslaSafetyFlags.AUTO_SPEED_LIMIT
-
-    CP = CarInterface.get_params(CAR.TESLA_MODEL_3, fingerprint, [], False, False, False)
-    assert CP.flags & TeslaFlags.HAS_VEHICLE_BUS
-    assert not (CP.flags & TeslaFlags.AUTO_SPEED_LIMIT)
-    assert not (CP.safetyConfigs[0].safetyParam & TeslaSafetyFlags.AUTO_SPEED_LIMIT)
-
-    CP = CarInterface.get_params(CAR.TESLA_MODEL_3, gen_empty_fingerprint(), [], True, False, False)
-    assert not (CP.flags & TeslaFlags.AUTO_SPEED_LIMIT)
-    assert not (CP.safetyConfigs[0].safetyParam & TeslaSafetyFlags.AUTO_SPEED_LIMIT)
-
   def test_speed_limit_is_kph_independent_of_display_units(self):
     CP = CarInterface.get_params(CAR.TESLA_MODEL_3, gen_empty_fingerprint(), [], False, False, False)
     car_state = CarState(CP)
