@@ -74,9 +74,6 @@ def main():
   for runtime in (carrot._start_runtime, carrot._signal_runtime, carrot._prepare_runtime):
     if runtime is not None:
       runtime.bind_io(io)
-  dash = longitudinal_planner.tesla_dash
-  if dash is not None:
-    dash.defer_save = io.writer(dash.write_snapshot)
   tuning = Tuning(io, params,
                   ints=('AdjustLaneOffset', 'PathOffset', 'UseLaneLineSpeed', 'CruiseCoastingPercent'),
                   floats=('LatMpcInputOffset', 'LatMpcPathCost', 'LatMpcMotionCost', 'LatMpcAccelCost',
