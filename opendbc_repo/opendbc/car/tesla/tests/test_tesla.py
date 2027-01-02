@@ -195,7 +195,15 @@ class TestTeslaFingerprint(unittest.TestCase):
     self.assertFalse(car_state.update(can_parsers).invalidLkasSetting)
 
     can_parsers[Bus.ap_party].vl["DAS_settings"]["DAS_autosteerEnabled"] = 1
-    self.assertTrue(car_state.update(can_parsers).invalidLkasSetting)
+    state = car_state.update(can_parsers)
+    self.assertTrue(state.invalidLkasSetting)
+    self.assertEqual(state.teslaLkasBlockReason, "autosteerConfigured")
+
+    can_parsers[Bus.ap_party].vl["DAS_settings"]["DAS_autosteerEnabled"] = 0
+    can_parsers[Bus.ap_party].vl["DAS_steeringControl"]["DAS_steeringControlType"] = 1
+    state = car_state.update(can_parsers)
+    self.assertTrue(state.invalidLkasSetting)
+    self.assertEqual(state.teslaLkasBlockReason, "unexpectedSteering")
 
   def test_idle_stock_acc_state_does_not_cancel_new_engagement(self):
     CP = CarInterface.get_params(CAR.TESLA_MODEL_Y, gen_empty_fingerprint(), [], True, False, False)

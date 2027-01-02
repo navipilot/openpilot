@@ -27,3 +27,19 @@ def test_no_gen2_guess_echo_or_invalid_state():
 def test_same_batch_stalk_edges_are_not_collapsed():
   events = [batch(1, *((1, 0x229, bytes((0, value, 0))) for value in (0x30, 0x41, 2, 0x33, 4)))]
   assert [raw for _, _, _, name, raw in timeline(events) if name == "SCCM_rightStalkStatus"] == [3, 4, 0, 3, 0]
+  assert [raw for _, _, _, name, raw in timeline(events) if name == "observedPullCount"] == [1]
+
+
+def test_two_down_strokes_need_release_and_continuous_samples():
+  events = [batch(1, *((1, 0x229, bytes((0, value, 0))) for value in (14, 0x3f, 0x40, 0x31, 2, 0x33, 4, 0x35, 7))),
+            batch(300_000_001, (1, 0x229, bytes((0, 0x38, 0))), (1, 0x229, bytes((0, 9, 0))))]
+  assert [raw for _, _, _, name, raw in timeline(events) if name == "observedPullCount"] == [1, 2]
+
+
+def test_recorded_interlock_is_separate_from_stalk_and_ap_state():
+  event = log.Event.new_message(logMonoTime=120, valid=True)
+  cs = event.init("carState")
+  cs.invalidLkasSetting = True
+  cs.teslaLkasBlockReason = "autosteerConfigured"
+  assert list(timeline([batch(100), event.as_reader()])) == [
+    (20, "", "", "invalidLkasSetting", 1), (20, "", "", "teslaLkasBlockReason", "autosteerConfigured")]

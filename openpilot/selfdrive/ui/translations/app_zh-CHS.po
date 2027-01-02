@@ -618,6 +618,18 @@ msgstr "安装更新"
 msgid "Invalid LKAS setting"
 msgstr "LKAS设置无效"
 
+msgid "Carrot unavailable"
+msgstr "Carrot 无法接入"
+
+msgid "Park and select TACC only, not Autosteer"
+msgstr "请停车后关闭自动辅助转向，仅选择 TACC"
+
+msgid "Unexpected Tesla steering request"
+msgstr "检测到异常的特斯拉原车转向请求"
+
+msgid "Check Tesla steering assist settings"
+msgstr "请检查特斯拉辅助转向设置"
+
 #: openpilot/selfdrive/ui/layouts/settings/developer.py
 msgid "Joystick Debug Mode"
 msgstr "摇杆调试模式"

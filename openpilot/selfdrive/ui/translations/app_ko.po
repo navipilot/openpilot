@@ -618,6 +618,18 @@ msgstr "업데이트 설치"
 msgid "Invalid LKAS setting"
 msgstr "잘못된 LKAS 설정"
 
+msgid "Carrot unavailable"
+msgstr "Carrot 사용 불가"
+
+msgid "Park and select TACC only, not Autosteer"
+msgstr "주차 후 오토스티어 대신 TACC만 선택하세요"
+
+msgid "Unexpected Tesla steering request"
+msgstr "예상하지 못한 Tesla 순정 조향 요청 감지"
+
+msgid "Check Tesla steering assist settings"
+msgstr "Tesla 조향 보조 설정을 확인하세요"
+
 #: openpilot/selfdrive/ui/layouts/settings/developer.py
 msgid "Joystick Debug Mode"
 msgstr "조이스틱 디버그 모드"

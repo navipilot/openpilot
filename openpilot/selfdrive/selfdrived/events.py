@@ -434,10 +434,24 @@ def personality_changed_alert(CP: car.CarParams, CS: car.CarState, sm: messaging
   return NormalPermanentAlert(tr("Driving Personality: {personality}").format(personality=personality), duration=1.5)
 
 
+def tesla_lkas_message(CS: car.CarState) -> str:
+  if CS.teslaLkasBlockReason == "autosteerConfigured":
+    return tr_noop("Park and select TACC only, not Autosteer")
+  if CS.teslaLkasBlockReason == "unexpectedSteering":
+    return tr_noop("Unexpected Tesla steering request")
+  return tr_noop("Check Tesla steering assist settings")
+
+
+def invalid_lkas_no_entry(CP: car.CarParams, CS: car.CarState, sm: messaging.SubMaster, metric: bool, soft_disable_time: int, personality) -> Alert:
+  if CP.brand == "tesla":
+    return NoEntryAlert(tesla_lkas_message(CS), alert_text_1="Carrot unavailable")
+  return NoEntryAlert("Invalid LKAS setting")
+
+
 def invalid_lkas_setting_alert(CP: car.CarParams, CS: car.CarState, sm: messaging.SubMaster, metric: bool, soft_disable_time: int, personality) -> Alert:
   text = tr("Toggle stock LKAS on or off to engage")
   if CP.brand == "tesla":
-    text = tr("Switch to Traffic-Aware Cruise Control to engage")
+    return NormalPermanentAlert("Carrot unavailable", tesla_lkas_message(CS))
   elif CP.brand == "mazda":
     text = tr("Enable your car's LKAS to engage")
   elif CP.brand == "nissan":
@@ -521,7 +535,7 @@ EVENTS: dict[int, dict[str, Alert | AlertCallbackType]] = {
 
   EventName.invalidLkasSetting: {
     ET.PERMANENT: invalid_lkas_setting_alert,
-    ET.NO_ENTRY: NoEntryAlert("Invalid LKAS setting"),
+    ET.NO_ENTRY: invalid_lkas_no_entry,
   },
 
   EventName.cruiseMismatch: {

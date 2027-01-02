@@ -391,6 +391,8 @@ class CarState(CarStateBase):
     if not (self.CP.flags & TeslaFlags.MISSING_DAS_SETTINGS):
       cp_das_settings = cp_party if (self.CP.flags & TeslaFlags.HW4_GEN2) else cp_ap_party
       ret.invalidLkasSetting = cp_das_settings.vl["DAS_settings"]["DAS_autosteerEnabled"] != 0
+      if ret.invalidLkasSetting:
+        ret.teslaLkasBlockReason = "autosteerConfigured"
 
       # Because we don't have FSD 14 detection outside of a set of FW, we should check if this FW is accidentally missing from FSD_14_FW
       # 1. If in Autosteer or FSD, already caught by invalidLkasSetting
@@ -405,6 +407,7 @@ class CarState(CarStateBase):
 
       if self.suspected_fsd14:
         ret.invalidLkasSetting = True
+        ret.teslaLkasBlockReason = "unexpectedSteering"
         if not self.fsd14_error_logged:
           carlog.error("FSD 14 detected, but FW not in FSD_14_FW set")
           self.fsd14_error_logged = True

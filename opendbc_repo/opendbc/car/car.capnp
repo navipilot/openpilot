@@ -336,6 +336,13 @@ struct CarState {
   kickLaneRequestMonoTime @153 :UInt64; # monotonic ns, last matching submitted output
   kickIndicatorMask @154 :UInt8; # persisted isolation only, never steering permission
   kickIndicatorMaskMonoTime @155 :UInt64;
+  teslaLkasBlockReason @156 :TeslaLkasBlockReason; # Diagnostic only; invalidLkasSetting remains the interlock.
+
+  enum TeslaLkasBlockReason {
+    unknown @0;
+    autosteerConfigured @1;
+    unexpectedSteering @2;
+  }
 
   struct VehicleNaviExitPoint {
     source @0 :UInt8; # 1 stub (0x09A/0x4B5 branch point), 2 taper (0x094 ptype 16 lane zone start)

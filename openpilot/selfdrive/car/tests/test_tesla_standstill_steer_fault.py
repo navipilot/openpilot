@@ -1,4 +1,5 @@
 from openpilot.cereal import car, log
+from openpilot.selfdrive.selfdrived.events import ET
 from openpilot.selfdrive.car.car_specific import (
   CarSpecificEvents,
   TESLA_STANDSTILL_STEER_FAULT_DEBOUNCE_FRAMES,
@@ -14,6 +15,21 @@ def make_events(brand="tesla"):
   events = CarSpecificEvents(CP)
   events.silent_steer_warning = 20
   return events
+
+
+def test_lkas_block_explains_reason_before_and_during_engagement(monkeypatch):
+  monkeypatch.setattr("openpilot.selfdrive.selfdrived.events.tr", lambda text: text)
+  for brand, reason, expected in (("tesla", "autosteerConfigured", "TACC only"),
+                                  ("tesla", "unexpectedSteering", "Unexpected Tesla"),
+                                  ("tesla", "unknown", "Check Tesla"),
+                                  ("ford", "unknown", "Invalid LKAS setting")):
+    source = make_events(brand)
+    cs = car.CarState.new_message(invalidLkasSetting=True, teslaLkasBlockReason=reason)
+    events = source.create_common_events(cs, car.CarState.new_message(), pcm_enable=False)
+    for kind in (ET.PERMANENT, ET.NO_ENTRY):
+      alerts = events.create_alerts([kind], [source.CP, cs, None, True, 0, log.LongitudinalPersonality.standard])
+      alert, = [a for a in alerts if a.alert_type.startswith("invalidLkasSetting/")]
+      assert expected in alert.alert_text_1 + alert.alert_text_2
 
 
 def update_steer_fault(events, *, standstill=True, temporary=True, permanent=False, v_ego=0.0):
